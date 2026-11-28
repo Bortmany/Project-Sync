@@ -126,6 +126,11 @@ function NewUserDialog({
   const [mode, setMode] = useState<CreateUserModeName>("PASSWORD");
   const [created, setCreated] = useState<UserDTO | null>(null);
   const [createdMode, setCreatedMode] = useState<CreateUserModeName>("PASSWORD");
+  // The password that was actually SENT with the saved user, kept apart from the form's box. Closing
+  // the dialog makes a fresh password for the next form, and a save can still be finishing then
+  // (close mid-save, reopen "+ New user"): showing the box's value would hand the admin the new
+  // form's password for the person just saved — one that never signs anybody in.
+  const [createdPassword, setCreatedPassword] = useState("");
 
   // The same rule the server applies (src/lib/discipline-rules.ts): leads, engineers and contractors.
   const disciplineMissing = disciplineProblem(role, disciplineId) !== null;
@@ -135,6 +140,7 @@ function NewUserDialog({
   function close() {
     reset();
     setCreated(null);
+    setCreatedPassword("");
     setName("");
     setEmail("");
     setRole("ENGINEER");
@@ -178,7 +184,7 @@ function NewUserDialog({
         <div className="space-y-3">
           <p>Share these sign-in details with {created.name}:</p>
           <p className="text-sm font-semibold text-[var(--brand-ink)]">{created.email}</p>
-          <PasswordPanel password={password} />
+          <PasswordPanel password={createdPassword} />
         </div>
       </Modal>
     );
@@ -202,14 +208,17 @@ function NewUserDialog({
               disciplineMissing ||
               (needsCompany && !companyName.trim())
             }
-            onClick={() =>
+            onClick={() => {
+              // Fixed at the press: the panel shows what this request carried, whatever the form
+              // holds by the time the answer comes back.
+              const sentPassword = inviting ? "" : password;
               run(
                 () =>
                   createUser({
                     name: name.trim(),
                     email: email.trim(),
                     // An invitation sends no password at all — there is none to send.
-                    ...(inviting ? {} : { password }),
+                    ...(inviting ? {} : { password: sentPassword }),
                     mode: inviting ? "INVITE" : "PASSWORD",
                     role,
                     disciplineId: disciplineId || null,
@@ -231,12 +240,13 @@ function NewUserDialog({
                   ],
                   onSuccess: (user) => {
                     setCreatedMode(inviting ? "INVITE" : "PASSWORD");
+                    setCreatedPassword(sentPassword);
                     setCreated(user);
                     router.refresh();
                   },
                 },
-              )
-            }
+              );
+            }}
           >
             {inviting ? "Send invite" : "Create user"}
           </Button>

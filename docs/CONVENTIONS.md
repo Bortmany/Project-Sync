@@ -2738,3 +2738,9 @@ About the two seed steps:
   role or discipline changes only from the Members list (`upsertMember`). The people search still
   finds current members, marked "Already on this project" and greyed out (`UserPicker`'s
   `unavailable`), so a search for them never says "No one matches".
+- **"User created" shows the password that was saved, never the form's.** New user fixes the
+  password at the press of Create user and the panel shows exactly that one. Closing the dialog
+  makes a fresh password for the next form, and a save can still be finishing then (Escape
+  mid-save, "+ New user" again): the panel used to read the box and so showed the new form's
+  password for the person just saved. `new-user-created-password.test.tsx` holds the save open,
+  closes, reopens and checks the panel.
