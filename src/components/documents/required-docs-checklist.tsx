@@ -48,7 +48,7 @@ export function RequiredDocsChecklist({
           >
             <span
               aria-hidden="true"
-              className="w-3 text-center"
+              className="w-4 shrink-0 text-center"
               style={{
                 color: requirement.isSatisfied
                   ? "var(--status-completed)"

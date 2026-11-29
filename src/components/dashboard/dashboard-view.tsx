@@ -169,7 +169,7 @@ export function DashboardView({ askProjects = null }: { askProjects?: AskProject
                     {item.title}
                   </span>
                   {item.assigneeName ? (
-                    <span className="flex shrink-0 flex-wrap items-center gap-2 text-sm text-[var(--brand-text)]">
+                    <span className="flex min-w-0 max-w-full flex-wrap items-center gap-2 text-sm text-[var(--brand-text)]">
                       {item.assigneeName}
                       <CompanyBadge companyName={item.assigneeCompanyName} />
                     </span>
@@ -193,7 +193,7 @@ export function DashboardView({ askProjects = null }: { askProjects?: AskProject
           action={
             <Link
               href="/my-tasks"
-              className="relative text-sm font-semibold text-[var(--brand-primary)] after:absolute after:-inset-x-1 after:-inset-y-3.5 after:content-['']"
+              className="relative text-sm font-semibold text-[var(--brand-primary)] after:absolute after:inset-x-0 after:-inset-y-3.5 after:content-['']"
             >
               View all →
             </Link>
@@ -265,7 +265,7 @@ export function DashboardView({ askProjects = null }: { askProjects?: AskProject
           action={
             <Link
               href="/dashboard/list?tile=late"
-              className="relative text-sm font-semibold text-[var(--brand-primary)] after:absolute after:-inset-x-1 after:-inset-y-3.5 after:content-['']"
+              className="relative text-sm font-semibold text-[var(--brand-primary)] after:absolute after:inset-x-0 after:-inset-y-3.5 after:content-['']"
             >
               View all →
             </Link>
@@ -293,7 +293,7 @@ export function DashboardView({ askProjects = null }: { askProjects?: AskProject
           action={
             <Link
               href="/dashboard/list?tile=upcoming"
-              className="relative text-sm font-semibold text-[var(--brand-primary)] after:absolute after:-inset-x-1 after:-inset-y-3.5 after:content-['']"
+              className="relative text-sm font-semibold text-[var(--brand-primary)] after:absolute after:inset-x-0 after:-inset-y-3.5 after:content-['']"
             >
               View all →
             </Link>

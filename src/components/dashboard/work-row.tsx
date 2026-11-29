@@ -26,13 +26,13 @@ export function WorkRow({ item }: { item: DashboardWorkItem }) {
     <li>
       <Link
         href={item.kind === "MAIN" ? `/tasks/${item.id}` : `/discipline-tasks/${item.id}`}
-        className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 px-1 py-2 hover:bg-[var(--page-bg)] lg:flex-nowrap"
+        className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 px-1 py-2 hover:bg-[var(--page-bg)] xl:flex-nowrap"
       >
-        <span className="order-1 min-w-0 basis-full truncate text-sm text-[var(--brand-text)] lg:order-2 lg:flex-1 lg:basis-auto">
+        <span className="order-1 min-w-0 basis-full truncate text-sm text-[var(--brand-text)] xl:order-2 xl:flex-1 xl:basis-auto">
           {item.title}
         </span>
         <span
-          className="order-2 w-28 shrink-0 text-sm font-semibold lg:order-1"
+          className="order-2 w-28 shrink-0 text-sm font-semibold xl:order-1"
           style={{ color }}
         >
           {formatDate(item.deadline)}
