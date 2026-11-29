@@ -7,6 +7,9 @@
 // "+ New user" again. Closing made a fresh password for the next form; when the first save finished,
 // the panel showed that NEW password for the person just saved — one that would never sign them in.
 // The fix fixes the password at the press of Create user and shows exactly that.
+//
+// And the same save with the form left CLOSED (Escape mid-save, no reopen): the person was saved but
+// the panel never appeared, so their password was lost. The result now opens the panel by itself.
 
 import { useState } from "react";
 import { act, cleanup, render, screen, within } from "@testing-library/react";
@@ -108,6 +111,55 @@ describe("New user — the created panel's password", () => {
     const panel = await screen.findByRole("dialog", { name: "User created" });
     expect(within(panel).getByText(savedPassword)).toBeTruthy();
     expect(within(panel).queryByText(nextFormPassword)).toBeNull();
+  });
+
+  it("still shows the saved password when the form was closed mid-save and never reopened", async () => {
+    const user = userEvent.setup();
+    let finish: (result: ActionResult<UserDTO>) => void = () => undefined;
+    actions.createUser.mockImplementation(
+      () =>
+        new Promise<ActionResult<UserDTO>>((resolve) => {
+          finish = resolve;
+        }),
+    );
+
+    render(
+      <Providers>
+        <AdminUsersView users={[]} disciplines={disciplines} />
+      </Providers>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "+ New user" }));
+    const dialog = screen.getByRole("dialog", { name: "New user" });
+    await user.type(within(dialog).getByLabelText("Name"), "Aisha Al Rawahi");
+    await user.type(within(dialog).getByLabelText("Email"), "aisha@example.com");
+    await user.selectOptions(within(dialog).getByLabelText("Discipline"), "d-mech");
+    const savedPassword = firstPasswordBox(dialog).value;
+    await user.click(within(dialog).getByRole("button", { name: /Create user/ }));
+
+    // Escape while the save is going, and leave the form closed.
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).toBeNull();
+
+    await act(async () => {
+      finish({
+        ok: true,
+        data: { id: "u-new", name: "Aisha Al Rawahi", email: "aisha@example.com" } as UserDTO,
+      });
+    });
+
+    // The result opens by itself: the only place this password is ever shown.
+    const panel = await screen.findByRole("dialog", { name: "User created" });
+    expect(within(panel).getByText("aisha@example.com")).toBeTruthy();
+    expect(within(panel).getByText(savedPassword)).toBeTruthy();
+
+    // Done closes it, and the next form starts empty with a different password.
+    await user.click(within(panel).getByRole("button", { name: "Done" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "+ New user" }));
+    const next = screen.getByRole("dialog", { name: "New user" });
+    expect((within(next).getByLabelText("Name") as HTMLInputElement).value).toBe("");
+    expect(firstPasswordBox(next).value).not.toBe(savedPassword);
   });
 
   it("shows the password from the box on an ordinary save", async () => {

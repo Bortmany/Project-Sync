@@ -14,19 +14,47 @@ export type PhoneCardField = {
   hidden?: boolean;
 };
 
-/** The stack of cards. Hidden from 640px, where the table takes over. */
-export function PhoneCardList({ children, label }: { children: ReactNode; label: string }) {
+/**
+ * Where the cards hand over to the table. "sm" (640px) suits most tables; "lg" (1024px) is for a
+ * table too wide for a tablet beside the sidebar — the project's Documents tab, with its Location
+ * column — so a narrow screen gets whole cards instead of a table cut off at its right edge.
+ * Give the SAME value to the PhoneCardList and the DesktopTable of one set of data.
+ */
+export type CardsBelow = "sm" | "lg";
+
+/** The stack of cards. Hidden from 640px (or 1024px), where the table takes over. */
+export function PhoneCardList({
+  children,
+  label,
+  cardsBelow = "sm",
+}: {
+  children: ReactNode;
+  label: string;
+  cardsBelow?: CardsBelow;
+}) {
   return (
-    <ul aria-label={label} className="space-y-3 sm:hidden">
+    <ul aria-label={label} className={`space-y-3 ${cardsBelow === "lg" ? "lg:hidden" : "sm:hidden"}`}>
       {children}
     </ul>
   );
 }
 
-/** The table wrapper for the same data: hidden on a phone, scrolls sideways only as a last resort. */
-export function DesktopTable({ children }: { children: ReactNode }) {
+/**
+ * The table wrapper for the same data: hidden on a phone, scrolls sideways only as a last resort.
+ * `relative` keeps anything absolutely placed inside (a visually hidden file input) inside this box:
+ * without it such an element escaped the sideways scroll and widened the whole page.
+ */
+export function DesktopTable({
+  children,
+  cardsBelow = "sm",
+}: {
+  children: ReactNode;
+  cardsBelow?: CardsBelow;
+}) {
   return (
-    <div className="hidden overflow-x-auto rounded-[var(--radius)] border border-[var(--border)] bg-white sm:block">
+    <div
+      className={`relative hidden overflow-x-auto rounded-[var(--radius)] border border-[var(--border)] bg-white ${cardsBelow === "lg" ? "lg:block" : "sm:block"}`}
+    >
       {children}
     </div>
   );

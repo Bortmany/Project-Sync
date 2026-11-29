@@ -393,6 +393,10 @@ export function DocumentTable({
   const total = groups.reduce((count, group) => count + group.documents.length, 0);
   if (total === 0) return <>{empty}</>;
 
+  // The Location column makes seven: too wide for a tablet beside the sidebar, where the table was
+  // cut off at its right edge (Size, New revision). Cards carry on until the screen is laptop-wide.
+  const cardsBelow = showLocation ? "lg" : "sm";
+
   return (
     <div className="space-y-5" data-document-table>
       {groups.map((group) => (
@@ -409,7 +413,7 @@ export function DocumentTable({
             </p>
           ) : (
             <>
-              <PhoneCardList label={group.label ?? "Documents"}>
+              <PhoneCardList label={group.label ?? "Documents"} cardsBelow={cardsBelow}>
                 {group.documents.map((document) => (
                   <DocumentCard
                     key={document.id}
@@ -422,7 +426,7 @@ export function DocumentTable({
                   />
                 ))}
               </PhoneCardList>
-              <DesktopTable>
+              <DesktopTable cardsBelow={cardsBelow}>
               <table className="w-full text-sm">
                 <thead className="border-b border-[var(--border)] text-left text-xs uppercase tracking-wide text-[var(--brand-gray)]">
                   <tr>

@@ -289,11 +289,18 @@ export function ProjectTeamTab({
                 className="flex flex-wrap items-center gap-3 py-3"
               >
                 <Avatar name={member.userName} size={28} />
+                {/* An email has no spaces to wrap at: it breaks anywhere rather than being cut
+                    off mid-word when the role and discipline boxes leave this column narrow. */}
                 <span className="min-w-32 flex-1">
-                  <span className="block text-sm font-semibold text-[var(--brand-ink)]">
+                  <span className="block break-words text-sm font-semibold text-[var(--brand-ink)]">
                     {member.userName}
                   </span>
-                  <span className="block text-xs text-[var(--brand-gray)]">{member.userEmail}</span>
+                  <span
+                    title={member.userEmail}
+                    className="block text-xs text-[var(--brand-gray)] [overflow-wrap:anywhere]"
+                  >
+                    {member.userEmail}
+                  </span>
                 </span>
 
                 {canManage ? (

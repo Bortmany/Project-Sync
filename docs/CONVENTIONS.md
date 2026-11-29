@@ -2743,4 +2743,10 @@ About the two seed steps:
   makes a fresh password for the next form, and a save can still be finishing then (Escape
   mid-save, "+ New user" again): the panel used to read the box and so showed the new form's
   password for the person just saved. `new-user-created-password.test.tsx` holds the save open,
-  closes, reopens and checks the panel.
+  closes, reopens and checks the panel. A save that finishes after the form was closed and NOT
+  reopened opens the panel by itself (`onOpen` from the Users page) — otherwise the person was
+  saved with a password nobody ever saw; the same test file covers that too.
+- **A table too wide for a tablet keeps its cards longer.** `PhoneCardList` and `DesktopTable` take
+  `cardsBelow="lg"` (give both the same value); the project Documents tab uses it for its
+  seven-column table. `DesktopTable` is `relative`, so a visually hidden file input inside it can no
+  longer escape the sideways scroll and widen the whole page.

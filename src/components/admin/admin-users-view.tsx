@@ -103,12 +103,18 @@ function NewUserDialog({
   disciplines,
   inviteAvailable,
   open,
+  onOpen,
   onClose,
 }: {
   disciplines: DisciplineDTO[];
   /** True only when this deployment can actually send email. False renders today's dialog exactly. */
   inviteAvailable: boolean;
   open: boolean;
+  /**
+   * Opens the dialog again. A save that finishes after the admin closed the form (Escape mid-save)
+   * still has to show its result: the password is shown once, here, and nowhere else.
+   */
+  onOpen: () => void;
   onClose: () => void;
 }) {
   const router = useRouter();
@@ -242,6 +248,9 @@ function NewUserDialog({
                     setCreatedMode(inviting ? "INVITE" : "PASSWORD");
                     setCreatedPassword(sentPassword);
                     setCreated(user);
+                    // Closed mid-save and not reopened: open it again on the result, or the person
+                    // is saved with a password nobody ever sees.
+                    onOpen();
                     router.refresh();
                   },
                 },
@@ -1010,8 +1019,14 @@ export function AdminUsersView({
                   >
                     <td className="px-3">
                       <span className="flex flex-wrap items-center gap-2 font-semibold text-[var(--brand-ink)]">
-                        <Avatar name={user.name} size={24} />
-                        <CellText>{user.name}</CellText>
+                        {/* Initials and name stay on one line: a long name wraps beside its badge
+                            instead of dropping under it. Only the company badge moves down. */}
+                        <span className="flex min-w-0 items-center gap-2">
+                          <span className="shrink-0">
+                            <Avatar name={user.name} size={24} />
+                          </span>
+                          <CellText>{user.name}</CellText>
+                        </span>
                         <CompanyBadge companyName={user.companyName} />
                       </span>
                     </td>
@@ -1132,6 +1147,7 @@ export function AdminUsersView({
         disciplines={disciplines}
         inviteAvailable={inviteAvailable}
         open={newOpen}
+        onOpen={() => setNewOpen(true)}
         onClose={() => setNewOpen(false)}
       />
       {editing ? (
