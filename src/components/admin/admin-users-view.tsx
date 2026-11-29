@@ -103,12 +103,18 @@ function NewUserDialog({
   disciplines,
   inviteAvailable,
   open,
+  onOpen,
   onClose,
 }: {
   disciplines: DisciplineDTO[];
   /** True only when this deployment can actually send email. False renders today's dialog exactly. */
   inviteAvailable: boolean;
   open: boolean;
+  /**
+   * Opens the dialog again. A save that finishes after the admin closed the form (Escape mid-save)
+   * still has to show its result: the password is shown once, here, and nowhere else.
+   */
+  onOpen: () => void;
   onClose: () => void;
 }) {
   const router = useRouter();
@@ -126,6 +132,11 @@ function NewUserDialog({
   const [mode, setMode] = useState<CreateUserModeName>("PASSWORD");
   const [created, setCreated] = useState<UserDTO | null>(null);
   const [createdMode, setCreatedMode] = useState<CreateUserModeName>("PASSWORD");
+  // The password that was actually SENT with the saved user, kept apart from the form's box. Closing
+  // the dialog makes a fresh password for the next form, and a save can still be finishing then
+  // (close mid-save, reopen "+ New user"): showing the box's value would hand the admin the new
+  // form's password for the person just saved — one that never signs anybody in.
+  const [createdPassword, setCreatedPassword] = useState("");
 
   // The same rule the server applies (src/lib/discipline-rules.ts): leads, engineers and contractors.
   const disciplineMissing = disciplineProblem(role, disciplineId) !== null;
@@ -135,6 +146,7 @@ function NewUserDialog({
   function close() {
     reset();
     setCreated(null);
+    setCreatedPassword("");
     setName("");
     setEmail("");
     setRole("ENGINEER");
@@ -178,7 +190,7 @@ function NewUserDialog({
         <div className="space-y-3">
           <p>Share these sign-in details with {created.name}:</p>
           <p className="text-sm font-semibold text-[var(--brand-ink)]">{created.email}</p>
-          <PasswordPanel password={password} />
+          <PasswordPanel password={createdPassword} />
         </div>
       </Modal>
     );
@@ -202,14 +214,17 @@ function NewUserDialog({
               disciplineMissing ||
               (needsCompany && !companyName.trim())
             }
-            onClick={() =>
+            onClick={() => {
+              // Fixed at the press: the panel shows what this request carried, whatever the form
+              // holds by the time the answer comes back.
+              const sentPassword = inviting ? "" : password;
               run(
                 () =>
                   createUser({
                     name: name.trim(),
                     email: email.trim(),
                     // An invitation sends no password at all — there is none to send.
-                    ...(inviting ? {} : { password }),
+                    ...(inviting ? {} : { password: sentPassword }),
                     mode: inviting ? "INVITE" : "PASSWORD",
                     role,
                     disciplineId: disciplineId || null,
@@ -231,12 +246,16 @@ function NewUserDialog({
                   ],
                   onSuccess: (user) => {
                     setCreatedMode(inviting ? "INVITE" : "PASSWORD");
+                    setCreatedPassword(sentPassword);
                     setCreated(user);
+                    // Closed mid-save and not reopened: open it again on the result, or the person
+                    // is saved with a password nobody ever sees.
+                    onOpen();
                     router.refresh();
                   },
                 },
-              )
-            }
+              );
+            }}
           >
             {inviting ? "Send invite" : "Create user"}
           </Button>
@@ -1000,8 +1019,14 @@ export function AdminUsersView({
                   >
                     <td className="px-3">
                       <span className="flex flex-wrap items-center gap-2 font-semibold text-[var(--brand-ink)]">
-                        <Avatar name={user.name} size={24} />
-                        <CellText>{user.name}</CellText>
+                        {/* Initials and name stay on one line: a long name wraps beside its badge
+                            instead of dropping under it. Only the company badge moves down. */}
+                        <span className="flex min-w-0 items-center gap-2">
+                          <span className="shrink-0">
+                            <Avatar name={user.name} size={24} />
+                          </span>
+                          <CellText>{user.name}</CellText>
+                        </span>
                         <CompanyBadge companyName={user.companyName} />
                       </span>
                     </td>
@@ -1122,6 +1147,7 @@ export function AdminUsersView({
         disciplines={disciplines}
         inviteAvailable={inviteAvailable}
         open={newOpen}
+        onOpen={() => setNewOpen(true)}
         onClose={() => setNewOpen(false)}
       />
       {editing ? (

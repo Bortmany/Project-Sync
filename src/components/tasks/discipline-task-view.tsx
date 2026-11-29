@@ -141,8 +141,8 @@ export function DisciplineTaskView({ taskId }: { taskId: string }) {
   if (task.isPending || !task.data) {
     return (
       <div className="space-y-4">
-        <Skeleton className="h-3 w-64" />
-        <Skeleton className="h-7 w-96" />
+        <Skeleton className="h-3 w-64 max-w-full" />
+        <Skeleton className="h-7 w-96 max-w-full" />
         <SkeletonRows rows={4} height="h-16" />
       </div>
     );

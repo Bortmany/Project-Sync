@@ -499,8 +499,8 @@ export function MainTaskView({ taskId }: { taskId: string }) {
   if (task.isPending || !task.data) {
     return (
       <div className="space-y-4">
-        <Skeleton className="h-3 w-56" />
-        <Skeleton className="h-7 w-96" />
+        <Skeleton className="h-3 w-56 max-w-full" />
+        <Skeleton className="h-7 w-96 max-w-full" />
         <SkeletonRows rows={5} />
       </div>
     );

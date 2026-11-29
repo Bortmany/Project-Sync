@@ -256,7 +256,7 @@ export function CommentRow({
             </div>
           </div>
         ) : (
-          <p className="min-w-0 whitespace-pre-wrap break-words text-sm text-[var(--brand-text)]">
+          <p className="min-w-0 whitespace-pre-line break-words text-sm text-[var(--brand-text)]">
             {renderBody(comment.body, memberNames, departmentNames)}
           </p>
         )}
