@@ -1,263 +1,213 @@
-# Tielora — who the users are and what they will want (2026-09-07)
+# Tielora — who the users are and what they will want (refreshed 28 Nov 2026)
 
-This research run pulled together 83 individual claims, and the honest headline is: **we know a lot about what Tielora itself decided to build, and very little independently-verified about what real buyers in this market actually want, complain about, or would pay.** Of the 83 claims, 25 are [Certain] (mostly repo-doc: what's actually shipped, what the docs contradict, what pricing was set), 11 are [Likely] (mostly an earlier internal competitor report's summary of real reviews — real, but one step removed from the original review sites), and 47 — well over half — are [Guessing] (unsourced model reasoning, produced only because live web search was exhausted before a single query ran). The single most important, best-evidenced finding is a genuinely strong one: no researched competitor (Procore, Aconex, PlanRadar, Fieldwire, Asana, ClickUp, monday.com, Autodesk Construction Cloud) offers a first-class, no-extra-seat, time-boxed way for another company to work inside one project [61][Certain] — that is Tielora's real structural edge. But right next to that strength sits a live contradiction the research surfaced: Tielora is marketed as "self-serve," yet production signup is currently invite-only [74][75][Certain] — a gap between story and reality worth fixing before this research is used externally. Everything about the external-contractor persona, GCC/Arabic localization facts, and real user complaints about the Excel/email status quo remains unverified guesswork and should be treated as hypotheses to test, not facts to build on.
+**In one paragraph.** Tielora has not had real users yet. This refresh replaces the 7 Sep 2026 version. Three things have changed since then. The fixes from the September testing round appear to be in the code now. A competitor report written today (`docs/competitors/competitor-report-2026-11-28.md`) shows that the Gulf buyer runs projects through a **document register and a formal review cycle**, and neither exists in Tielora. And this round's web searches worked, so several old guesses now have sources behind them. The headline finding is that **the person missing from the September research is the document controller.** That person keeps the master list of deliverables, chases each discipline for status, and logs every hand-over between companies. Aconex and Wrench are bought for that person's job. Tielora serves the manager and the engineer well, but has nothing yet for the controller's main work: reviewer return codes, document numbers and a register a client will accept.
 
-## 1. Who this user really is
+How to read the tags:
+- **[Certain]**: checked in this repo (file and line) or on a page I actually fetched.
+- **[Likely]**: a search-engine summary of a page I could not open in full, or a vendor's own claim.
+- **[reasoning]**: my own judgement, with no direct source.
+- **S#** points to the source list at the end. **M#** points to a Mobbin flow.
 
-### Persona A — Rashid, the GM/Project Manager (buyer + power user)
-**Bio:** Runs project delivery at a 20-200 person engineering/contracting firm; personally accountable to the client for the schedule.
-- **Job hired for:** Functional — stop discovering a missed discipline deliverable in a client meeting. Emotional — relief from personal exposure ("my name is on this schedule") [1][Guessing]. Social — look competent and in-control in front of the client's engineer [1][Guessing].
-- **Anxieties:** Being the one blamed for a slip nobody told him about; migrating off years of Excel trackers and email threads and losing history in the process [6][Guessing]; being "out of the loop" while traveling between site visits [9][Guessing].
-- **Trigger:** A missed deliverable or version mix-up on the current project (implicit in the product's own framing) [42][Certain], compounded by "chasing" people for status updates [20][Guessing].
-- **First-session moment that must happen:** Seeing one main task's full discipline breakdown (Mechanical/Electrical/Instrumentation/etc.) auto-populate from an industry template within minutes — proof the tool understands his domain, not a generic PM tool tour [18][Guessing]. The dashboard's KPI tiles (Total / In progress / Completed / Blocked / Overdue / Due soon) are built to deliver exactly this at-a-glance read [48][Certain].
-- **What brings him back tomorrow:** A daily brief that proactively tells him what changed overnight, removing the need to chase anyone [20][Guessing][4][Guessing].
-- **What builds trust:** Visible audit trail / version history one click from any document [7][Guessing]; transparent flat pricing instead of a quote-gated sales process like Procore's [63][Likely]; security/reference signals visible before signup [21][Guessing].
-- **What makes him abandon it:** An ambiguous upload/stage-gate confirmation that looks like it might have failed [8][Guessing]; discovering "self-serve" isn't actually self-serve at signup time [74][Certain].
+---
 
-### Persona B — Fatima, the Discipline Lead / Engineer (daily doer)
-**Bio:** Owns Mechanical, Electrical, Instrumentation, Civil, Process, HSE, Reliability, or Inspection deliverables inside a main task; uploads documents and closes tasks.
-- **Job hired for:** Functional — get her discipline's work marked done without friction. Emotional — not feel like data entry exists purely for the PM's benefit [2][Guessing]. Social — not be "the red item," the named blocker holding up another discipline [12][Guessing].
-- **Anxieties:** Closing a task and not being sure it "took" [8][Guessing]; being buried in notifications until she stops reading them [15][Guessing][66][Likely]; document version control that doesn't feel legally solid enough to stand behind [13][Guessing].
-- **Trigger:** A dependency unblocks, or a required document comes due.
-- **First-session moment that must happen:** Opening her task page and seeing exactly one dominant action — "Mark Complete" — disabled with a plain-English reason (missing doc / open dependency) when it isn't ready yet [59][Certain]. That single clear action is the product's actual, shipped design, not a guess.
-- **What brings her back tomorrow:** My-tasks / daily brief that separates "blocking others" from ordinary open work, so she can self-prioritize what creates real exposure for her [12][Guessing].
-- **What builds trust:** An append-only audit trail she can point to — versions can never be deleted, only whole documents soft-deleted by an admin/PM [53][Certain] — which maps to the QA/HSE document-control standards (ISO 9001-style) she already expects [7][Guessing].
-- **What makes her abandon it:** Notification fatigue [15][Guessing]; no mobile/offline path when she's on a site with poor connectivity [10][Guessing][65][Likely].
+## 0. What changed since the 7 Sep 2026 version (short history)
 
-### Persona C — Ahmed, the External Collaborator (time-limited contractor)
-**Bio:** A subcontractor or client reviewer given time-boxed access to one project, then removed.
-- **Job hired for:** Functional — submit his piece of the work and be done. Emotional — not get locked out mid-submission. Social — not be seen as the company that "lost access to the client's system."
-- **Anxieties:** Being locked out without warning; accidentally seeing or touching data outside his scope [3][Guessing]. This persona has almost no independently-sourced evidence anywhere in this corpus — every claim about him is a low-confidence guess, not a verified finding.
-- **Trigger:** Being invited onto a project by a partner firm's PM.
-- **First-session moment that must happen (guess):** Understanding immediately what he can and can't see, and how long he has.
-- **What brings him back tomorrow (guess):** A visible "access expires in N days" indicator with a self-service extension request, rather than a silent cutoff [3][Guessing].
-- **What builds trust (guess):** An audit trail/version export his own company's legal or QA team would accept as evidence, the way Aconex or PDF-over-email currently is treated as a "neutral, contractually-defensible record" [13][Guessing].
-- **What makes him abandon it:** No first-class, no-extra-seat model to invite him into is the one thing Tielora is confirmed to do *better* than every named competitor [61][Certain] — but nothing here confirms contractors actually experience it that way in practice.
+**Confirmed**
+- External access is Tielora's real edge, but the wording needs correcting (see "Wrong" below). It is free outsiders who **see only their own work, lose access automatically and need sign-off**, at a flat price. S1 §6 [Certain]
+- Excel and email really are the status quo. One page I fetched describes the deliverables list as one that *"usually lives in a spreadsheet that one document controller maintains… updated from status emails each discipline lead sends when they remember to"*, and says a slipping drawing *"goes unnoticed until procurement or construction is already blocked"*. S3 [Certain that the page says this; it is a vendor page]. In September this was the research's biggest unverified premise, so this is the most important upgrade.
+- Ramadan hours in Oman's private sector are now sourced: Muslim employees work at most **6 hours a day and 30 hours a week**. The 2026 notice was issued 10 Feb 2026. S9, S10 [Likely: snippet only, because the official Oman News Agency page failed a certificate check]
+- VAT is now sourced: Oman charges 5% on electronic services, and a VAT-registered Omani business buyer accounts for it itself under the "reverse charge" rule. S11 [Likely]
 
-## 2. What the market does
+**Wrong in the September file**
+- *"No competitor offers no-extra-seat outside access"* was wrong. Procore (unlimited users) and Smartsheet (free guests on Business) both let outsiders in at no seat cost. S1 §6 [Certain: competitor report, citing the pricing pages]
+- *"Nothing is ever emailed"* is no longer true. The October round added a daily and weekly email, with each person's settings on their own account page. `docs/decisions/owner-answers-2026-09-30.md:16-19`, `src/components/account/email-preferences-card.tsx` [Certain]
+- September's must-have list did not include document review, document numbering or transmittals (formal hand-over records). The competitor report ranks review and numbering as the two biggest gaps. S1 §4 [Certain that they are missing from the code: `prisma/schema.prisma:652-699` gives a Document a title and a category only, and there is no review table]
 
-Direct search on competitor pricing/features/sentiment was unavailable this run (session's web-search budget was exhausted before any query returned a result, and direct fetches to competitor sites were blocked). The table below is built entirely from what an earlier internal competitor-analysis report (repo-doc, dated 2026-09-01) already found — real research, but one step removed from the original sources, so marked [Likely] rather than [Certain], plus a few [Guessing] rows this run could not upgrade.
+**New since September**
+- The three September specs look **built**, even though their "Status: NOT BUILT" lines (dated 28 Sep) were never updated. The dependency card now has "Add dependency" and "Remove" (`src/components/tasks/dependencies-card.tsx:44-70`). A shared phone card exists (`src/components/ui/phone-card.tsx`) with its own screen tests (`src/app/__tests__/phone-cards-screens.test.tsx`). [Likely: the code is there, but no new user-testing round has confirmed it]
+- Shipped in October: Microsoft sign-in, a Teams tab, PDF and PowerPoint status reports, and an optional AI assistant. Pricing is settled at $249 a month flat, contractors are never counted as people, and Pro allows up to 50 contractors and 100 office staff. `owner-answers-2026-09-30.md:7-12` [Certain]
+- A Gulf-built competitor, **Wrench SmartProject**, is already used on Omani oil and gas projects, sometimes because the project owner required it. S1 §3.2 [Likely: vendor press releases]
 
-| Product | Offers | Price (as researched) | Onboarding | Phone experience | Loved for | Hated for |
-|---|---|---|---|---|---|---|
-| **Procore** | Field/site construction management; unlimited users at scale | Quote-only/ACV, opaque [63][Likely] | Demo-gated sales cycle [75][Likely] | Not detailed in this corpus | Unlimited-user value at 100+ users [63][Likely] | Steep learning curve; opaque quote-only sales — "the single biggest complaint in the Procore world right now" [63][Likely] |
-| **PlanRadar** | Field/site inspection & punch-list management | Not sourced this run | Reported onboarding overload [64][Likely] | Strong — praised mobile field workflow, 4.3★ weighted [64][Likely] | Mobile field workflow [64][Likely] | Onboarding overload; slows down at scale [64][Likely] |
-| **Fieldwire** | Field/site task & drawing management | Not sourced this run | Simple/fast to learn [65][Likely] | Strong offline mode [65][Likely] | Ease of learning; offline capability [65][Likely] | Clunky web-to-mobile sync; no time tracking [65][Likely] |
-| **Aconex (Oracle)** | Enterprise EDMS/document control for megaprojects | High-cost, per-project, contractor-configured [24][Guessing] | Heavy, IT/PMO-led [24][Guessing] | Not sourced | Seen as a neutral, contractually-defensible record between companies [13][Guessing] | Not a fit for a single 20-200 person firm's buying motion [24][Guessing] |
-| **Asana** | Generic work management | Enterprise ~$3K+ tier needed for guest admin controls [62][Likely] | Guest/external onboarding "not straightforward" [62][Likely] | Not detailed | Flexibility, ecosystem | Any invited guest can invite further guests with zero admin control below Enterprise [62][Likely] |
-| **monday.com** | Generic work management | 3-seat minimum [66][Likely] | Trial friction from seat minimum [66][Likely] | Not detailed | Visual/flexible boards | Notification overload by default [66][Likely]; 3-seat minimum blocks small trials [66][Likely] |
-| **ClickUp** | Generic work management + AI add-ons | Per-seat AI add-on cost regardless of use [67][Likely] | Not detailed | Not detailed | Feature breadth | "Learning Curve" is the most-cited G2 complaint (1,752+ mentions); lag/sync conflicts at scale [67][Likely] |
-| **Autodesk Construction Cloud** | Field/site construction management | Custom enterprise quotes [25][Guessing] | Not sourced | Not sourced | Not sourced | Not sourced |
-| **Jira Work Management** | Generic work management (software-engineering-rooted) | Not sourced | Poorly suited to non-technical PMs [40][Guessing] | Not detailed | Familiar to software-adjacent teams | Seen as "a developer tool" by non-technical engineering PMs [40][Guessing] |
-| **Smartsheet** | Spreadsheet-native PM/tracker | Not sourced | No-developer-setup, spreadsheet-familiar [41][Guessing] | Not detailed | Zero-setup familiarity for Excel users [41][Guessing] | Lacks discipline/document-version/stage-gate domain modeling [41][Guessing] |
-| **Oracle Primavera / e-Builder / CMiC / InEight / Bentley AssetWise** | Enterprise EPC/megaproject & asset-lifecycle suites | Not publicly listed; sales-led [81][82][83][Guessing] | Multi-week, PMO-dependent [81][Guessing] | Not sourced | Depth for megaprojects | Poor fit for a firm without a dedicated PMO [81][Guessing] |
+---
 
-**Where Tielora is different:**
-- No named competitor gives another company first-class, no-extra-seat, time-boxed access to one project only — Tielora's structural bet, confirmed against 8 researched tools [61][Certain].
-- Tielora bakes in document versioning + discipline structure + stage gates as pre-built domain modeling, where the generic tools (Asana/ClickUp/monday/Wrike/Jira) require teams to hand-roll naming conventions and bolt on SharePoint or spreadsheets [19][26][Guessing].
-- Pricing is flat and transparent ($249/month Pro, confirmed shipped [69][Certain]) versus Procore's opaque quote-gated ACV model [63][Likely] and monday's seat-minimum friction [66][Likely] — though see Section 7 on the "self-serve" claim that doesn't yet match production reality.
+## 1. Personas
 
-## 3. What users say
+These are composites built from the evidence cited. Wherever a line has thin evidence, it says so.
 
-No independent review-site or forum evidence could be gathered this run (search budget was exhausted and competitor domains were blocked at the network level for direct fetch). What follows are paraphrases carried over from the internal competitor report's own summary of external reviews — real complaints, but read secondhand, so graded [Likely] rather than [Certain]. Nothing marked [Guessing] below is a real quote; it is reconstructed reasoning and should not be presented to the owner as user testimony.
+### A. Rashid: general manager or project manager at a 20–200 person engineering contractor (the buyer)
+- **Goal:** one number he can read out on Sunday morning, and no more surprises in client meetings. [reasoning]
+- **Context:** he works Sunday to Thursday, with a short day in Ramadan (S9). His client is an owner such as PDO or OLNG, and that owner often chooses the document system the contractor must use (S1 §3.2 [Likely]). Microsoft 365 is the office suite [reasoning: still unsourced].
+- **Device:** a laptop in the office and his phone between site visits. The September testers found the phone usable but saw the deadline column cut off (S2 [Certain]).
+- **Language:** English for work. Gulf oil and gas runs its documents in English, and no competitor leads with Arabic. S1 §4 item 9 [Guessing in the source]
+- **What would make him leave:**
+  - Numbers on screen that disagree with each other. Every September tester lost trust at that point (S2 [Certain]); the fix has been specced and appears built.
+  - The client mandates Aconex or Wrench, so Tielora becomes a second system to keep up to date. [reasoning, supported by S1 §3.2]
+  - Slowness. This is the top complaint about all three incumbents. S1 §5 [Likely]
 
-**Theme: "The sales process is worse than the product" — [Likely], repo-doc-sourced**
-- Procore: users repeatedly cite a steep learning curve and an opaque, quote-only sales process as "the single biggest complaint in the Procore world right now" [63].
+### B. Fatima: discipline lead or engineer (the daily user)
+- **Goal:** get her discipline's deliverables accepted, not just uploaded. [reasoning]
+- **Context:** she produces drawings and datasheets that go to the client for review. Each comes back with a code such as "Approved with comments" or "Revise and resubmit", and she resubmits a new revision. S20 [Likely]
+- **Device:** a desktop for drawings. She uploads from her phone on site, which worked well in September testing (S2 [Certain]).
+- **Language:** English.
+- **What would make her leave:** if Tielora shows "1 of 1 complete" when the client has actually rejected the drawing, Tielora is lying to her manager. A tick only means the file exists, not that it was accepted. [reasoning, based on S1 §4 item 1]
 
-**Theme: "Guest/external access is an afterthought" — [Likely], repo-doc-sourced**
-- Asana: any invited external guest can invite further guests with zero admin control, unless the company pays for the ~$3K+ Enterprise tier; onboarding external contractors is reported as "not straightforward" [62].
+### C. Huda: document controller (NEW; missing in September)
+- **Goal:** a master register in which every deliverable has a number, a revision, a status and a planned date, and that she can export for the client. S3, S4, S5 [Certain for S3; Likely for the others]
+- **Context:** today she keeps the register in Excel, using lookup formulas, and updates it from discipline emails (S3 [Certain]). She sends transmittals (formal hand-over records) by email, which are *"hard to track and harder to prove receipt"* (S7 [Likely]). Chasing replies by hand *"consumes significant Document Controller and PM time"* (S6 [Likely]). Oman job adverts ask for Aconex experience by name (S1 §3.1 [Certain in the source]). An owner's procedure (a copy of a PDO document) defines a "Document Deliverables Register" together with numbering, status codes and revision rules (S21 [Likely; unverified third-party copy]).
+- **Device:** a desktop with two screens. [reasoning]
+- **Language:** English. [reasoning]
+- **What would make her leave:** no document numbers, no status codes and no export in the client's format, because she would still need her spreadsheet. She is often the person who decides, informally, whether a tool sticks. [reasoning]
+- **Evidence strength:** moderate. Mostly vendor pages and job adverts. No document controller has been interviewed.
 
-**Theme: "Notification overload" — [Likely] for monday.com specifically, [Guessing] as a general principle**
-- monday.com: notification overload by default is a repeated complaint, alongside a 3-seat trial-minimum that blocks small teams from even trying it [66].
-- General principle (unverified): notification fatigue is a well-documented enterprise-SaaS abandonment driver once volume exceeds perceived relevance [15][Guessing].
+### D. Ahmed: subcontractor or vendor with time-limited access (the outsider)
+- **Goal:** submit his part, get sign-off, and keep proof of what he submitted. [reasoning]
+- **Context:** in Procore's own blog (fetched, 13 Mar 2026), subcontractors say that after a project closes they find they were *"simply renting access"*, and lose the records they need for claims and warranty work (S8 [Certain that the page says this]). Guest access in other tools is criticised as *"not… a smooth or reliable workflow for external collaborators in a compliance-driven context"* (S15 [Likely]). Separate logins for the portal and the project send people in circles (S16 [Likely]).
+- **Device:** a phone or laptop, with his own company's tools as well. [reasoning]
+- **Language:** English. [reasoning]
+- **What would make him leave:**
+  - Losing access with no warning and no copy of his own submissions. S8 [Certain]
+  - Being told "Incorrect email or password" when his access has actually ended (S2, P3 [Certain]). I could not confirm in the code that this message has been fixed. [reasoning]
+- **Evidence strength:** still the weakest persona. It is supported by competitor content and reviews, not by any contractor's own words about Tielora.
 
-**Theme: "It's powerful but hard to learn" — [Likely], repo-doc-sourced**
-- ClickUp: "Learning Curve" is its single most-cited G2 complaint (1,752+ mentions), compounded by lag/sync-conflict reliability issues at scale and per-seat AI add-on costs regardless of use [67].
+---
 
-**Theme: "Field/mobile use is genuinely valued" — [Likely], repo-doc-sourced**
-- PlanRadar: praised for mobile field workflow (4.3★ weighted), though onboarding overload and slowdown at scale are recurring complaints [64].
-- Fieldwire: praised as simple/fast to learn with a strong offline mode; complaints center on clunky web-to-mobile sync and no time tracking [65].
+## 2. Ranked wishlist (Kano)
 
-**Theme: "Excel/email fatigue drives the switch" — [Guessing], never independently verified**
-- The claim that GMs/PMs at 20-200 person firms cite Excel+email tracking as their top pain is consistent with the product's own framing [33][Guessing] but was never confirmed against a real forum, review, or LinkedIn post this run. This is the single most important gap in the whole corpus: the product is positioned directly against this pain, and it has never been independently checked.
+"Built?" is checked against the code as of today. "Spec?" means one of the three files in `Agents/docs/specs/tielora/` already covers it.
+
+### Must-have (they leave without it)
+
+| # | What they'll want | Why | Evidence | Built? | Spec? |
+|---|---|---|---|---|---|
+| 1 | One system of record for discipline deliverables, replacing Excel and email | The status quo is a spreadsheet plus status emails, and slips are found too late | S3 [Certain], S6 [Likely], S19 [Likely] | **Yes** (core product) | n/a |
+| 2 | Numbers that agree everywhere | All September testers lost trust here | S2 [Certain] | **Likely yes**: specced and the code changed; not re-tested | dashboard-numbers-that-agree |
+| 3 | A formal review on each document revision, with reviewer return codes (Approved / Approved with comments / Revise and resubmit) | This is the controller's core job, and Aconex and Wrench are bought for it | S1 §4 #1 [Certain that it is missing], S20 [Likely], M1, M2, M3 | **No** | **No** |
+| 4 | Document numbers, revision codes, status and planned date, in an exportable deliverables register | Owners run the job from this list, and Excel registers produce duplicates and stale entries | S1 §4 #2, S4 [Likely], S5 [Likely], S21 [Likely] | **No**: a document has a title and a category only (`schema.prisma:652-663`) | **No** |
+| 5 | Sequencing: this task waits on that one | September P1; one of the reasons a firm buys | S2 [Certain] | **Likely yes** (`dependencies-card.tsx`) | dependencies-and-honest-gates |
+| 6 | An append-only revision history and audit trail | The trust anchor | S2 "What worked well" [Certain] | **Yes** | n/a |
+
+### Expected (they assume it is there)
+
+| # | What they'll want | Why | Evidence | Built? | Spec? |
+|---|---|---|---|---|---|
+| 7 | Bring in an existing Excel task list or register, and copy an old project as the starting point for a new one | Retyping a live project is the switching cost; leading tools have a CSV import with a preview screen | S1 §4 #7 [Certain that it is missing], S18 [Likely], M4, M5 | **No** | **No** |
+| 8 | A reason when something is marked "Blocked", and a way to cancel a task created by mistake | September P2s: managers can't act on the bare word "Blocked", and mistakes inflate the counts forever | S2 [Certain] | **No**: no reason field; no cancel action for main or discipline tasks (`src/server/actions/` has only `softDeleteDocument`) | **No** (both out of scope in the dependencies spec) |
+| 9 | Transmittals: a logged record of "we formally sent you these revisions on this date" | The contractual hand-over record; email transmittals are hard to prove | S1 §4 #3, S7 [Likely] | **No** | **No** |
+| 10 | Phone screens that show deadline and status | September P1 | S2 [Certain] | **Likely yes** (`phone-card.tsx`) | phone-cards-and-safe-text |
+| 11 | A one-page security and data-location sheet for oil and gas IT teams | Oman's personal data law is now in force, and the telecom regulator limits moving sensitive data abroad; Tielora is hosted outside the region | S1 §4 #4 [Likely] | **No** (Small for the sheet, Large for hosting in the region) | **No** |
+| 12 | A clear message to a contractor whose access ended, and an end date he can see | Fear of silent lockout; September P3 | S2 [Certain], S8 [Certain] | **Partly**: admins see "Expired / Extend"; the contractor's own message is unconfirmed | **No** |
+
+### Delighters (they tell a friend)
+
+| # | What they'll want | Why | Evidence | Built? | Spec? |
+|---|---|---|---|---|---|
+| 13 | A contractor can download a record of everything he submitted before his access ends | It answers the "renting access" fear directly | S8 [Certain] | **No** (only the admin's whole-workspace export exists: `workspace-export.ts`) | **No** |
+| 14 | Mark up drawings in the browser | Reviewers otherwise download, mark up elsewhere and re-upload | S1 §4 #5 [Likely] | **No** | **No** |
+| 15 | Offline upload on site | Fieldwire has it, with caveats (log in before going offline; no offline mode in the Windows app) | S17 [Likely] | **No** | **No** |
+| 16 | Turn a WhatsApp decision into a recorded item | Gulf site teams run daily work through WhatsApp, spreadsheets and photos, and messages can be deleted, which weakens the audit trail | S12 [Likely, snippet only], S13 [Likely] | **No** | **No**. Evidence is thin; test before building. [reasoning] |
+| 17 | One-click PDF and PowerPoint status reports, a Teams tab, Microsoft sign-in | They fit the Microsoft-heavy office | `owner-answers-2026-09-30.md` [Certain] | **Yes** (October round) | n/a |
+
+---
+
+## 3. Predicted change requests (first month)
+
+| What they'll say | Screen | Why we expect it |
+|---|---|---|
+| "The checklist says complete, but the client rejected Rev B. Where do I record the client's code?" | Discipline task → required documents | Wishlist #3. S20 [Likely] |
+| "Where's the document number? Our client's procedure gives every drawing a number." | Upload dialog and document table | Wishlist #4. S21 [Likely] |
+| "Can I export the register in our client's format?" | Project → Documents | S3 [Certain], S4 [Likely] |
+| "I have 300 deliverables in Excel. I'm not typing them in." | New project / new main task | Wishlist #7. S1 §4 #7 [Certain that it is missing] |
+| "Why does it just say 'Blocked'? Blocked by what?" | Discipline task header and the Brief | S2 P2 [Certain] |
+| "I created a duplicate and can't get rid of it." | Main task page | S2 P2 [Certain] |
+| "The contractor says his password is wrong, but his access just ended." | Login page | S2 P3 [Certain] |
+| "Our IT team wants to know where the data is stored." | Before the sale: pricing and security page | S1 §4 #4 [Likely] |
+| "During Ramadan our people work six hours, so the deadline warnings look harsher than they should." | Dashboard, "Due soon" and briefs | S9 [Likely]. Whether anyone actually minds is [reasoning]. |
+
+---
 
 ## 4. Local facts that change the design
 
-This product's lens is global B2B (English, desktop-first office + field engineers), with Oman/GCC origin. Every fact below is [Guessing] — model-prior knowledge with no live source check, several explicitly flagged by the research itself as needing verification before being used for design or pricing decisions. Treat this whole section as a "go verify before you build on it" list.
+- **Weekend and Ramadan.** The work week runs Sunday to Thursday [reasoning: well known, not re-sourced]. During Ramadan, Muslim private-sector staff work at most 6 hours a day and 30 hours a week (S9, S10 [Likely]). The daily brief and the "due soon" window should count working days, not calendar days. [reasoning]
+- **VAT.** 5% on electronic services. A VAT-registered business buyer accounts for it itself under the reverse-charge rule (S11 [Likely]). Paddle's invoices must show the buyer's VAT number. [reasoning]
+- **The owner picks the system.** On big jobs, the owner (PDO, ADNOC) often requires a named document system for all contractors (S1 §3.2 [Likely]). Tielora's opening is therefore the contractor's **internal** coordination and smaller jobs, plus exporting to the owner's system, not replacing it. [reasoning]
+- **WhatsApp.** Gulf site teams run daily work through WhatsApp (S12 [Likely]).
+- **Language.** English-only fits for now (S1 §4 #9 [Guessing in the source]; `CONVENTIONS.md:188` [Certain]).
+- **Currency.** OMR with 3 decimals, cash on delivery and payment screenshots do not apply here. This is a USD business-to-business subscription. [reasoning]
 
-| Fact | Source | Date | Design consequence |
+---
+
+## 5. Prior art on Mobbin (how leading apps handle the same jobs)
+
+- **Document approval:** M1 Wrike's approval panel shows "0/2" approvers with Approve and Reject buttons on the item. M2 Aboard shows "Request approval" with an "Approved by 0 of 4" count on each document. M3 GitBook shows a "Request review" dialog with chosen reviewers and an "In review" badge. None of them has engineering return codes. Tielora would need the code ("Approved with comments") on top of approve and reject. [reasoning]
+- **Import:** M4 Asana's CSV import shows a preview, *"Here's a preview of your Asana project"*, with a column type per field before anything is created. M5 Todoist's import is one drop zone with *"Your CSV file must be UTF-8 encoded"*. Asana's preview-first pattern suits a register of hundreds of rows. [reasoning]
+- **Guest access:** M6 Height shows the guest labelled "Guest" and its access level in the share panel. M7 Notion marks the guest with a "Guest" badge and "Can comment". Neither shows an end date. Tielora already has end dates, which is the edge worth showing on screen. [reasoning]
+
+---
+
+## 6. The top 3 questions a real user-testing round should settle
+
+1. **Would a contractor's team run their *internal* coordination in Tielora when the client already requires Aconex or Wrench?** Or is a second system a deal-breaker unless Tielora can export into the client's format? Only real buyers can answer this.
+2. **For a document controller, which comes first: numbered registers or review return codes?** And is a review cycle only useful once the client's reviewers log in too?
+3. **Do contractors feel the end date and sign-off as protection or as friction?** And would they pay attention to a "download my submissions" button?
+
+---
+
+## 7. Critic's pass (gaps I looked for and what I did)
+
+- **Persona with the least evidence:** Ahmed, the contractor. I added the Procore subcontractor article (fetched) and guest-access reviews. He is still not backed by a contractor's own words about this kind of tool.
+- **Comparable products never looked at:** DocBoss (a supplier document tool) and Kissflow came up in searches. I fetched only the Kissflow page. The Aconex help pages were already covered by the competitor report.
+- **Claims resting only on my own judgement:** "Microsoft 365 dominates Gulf firms" and "Sunday to Thursday week". Both are left as [reasoning].
+- **Video:** no YouTube walkthrough of Aconex or Wrench came up in search, so no Higgsfield video analysis ran. Nothing was generated.
+- **Could not fetch (snippet only):** Oman News Agency (certificate error), Gulf Today (403 Forbidden). Capterra and G2 were not attempted, because the competitor report records them as blocked.
+
+---
+
+## Sources
+
+| # | Source | Type | Date |
 |---|---|---|---|
-| Oman/GCC observes a Friday-Saturday weekend (Sun-Thu working week) vs. Mon-Fri elsewhere [29] | Model-prior, unsourced | n/a | Daily brief, deadline reminders, and stage-gate due-date logic should be configurable per company/region rather than assuming one global calendar. |
-| Ramadan commonly shortens Gulf working hours (~6 hrs/day, or a ~2-hr reduction per some accounts) [30][80] | Model-prior, unsourced — two internally inconsistent guesses about the exact reduction | n/a | Expect (and consider surfacing) a seasonal dip in task throughput/engagement during Ramadan rather than reading it as an adoption failure; needs a real Oman Ministry of Labour source before being built into scheduling logic. |
-| Field sites (offshore, remote pipeline routes) often have intermittent/low-bandwidth connectivity; site devices are often mid-range Android, not the latest iPhones [31] | Model-prior, unsourced | n/a | Document upload/task-closure flows for field users need offline queuing/retry, and should be tested on mid-range Android over a throttled connection, not just desktop Chrome. |
-| Oman applies 5% VAT (introduced 2021) to B2B services incl. software; UAE is 5%, Saudi is 15% [35][78][79] | Model-prior, unsourced, explicitly flagged as needing a Tax Authority check | n/a | Paddle billing needs to issue itemized, VAT-compliant invoices per country rather than one flat GCC assumption — a missing tax invoice can block a finance department from approving payment. |
-| Microsoft 365 (Outlook/Teams/SharePoint) dominates the office stack in Gulf/international engineering firms far more than Google Workspace [34] | Model-prior, unsourced | n/a | The dormant Microsoft 365 integration should stay prioritized over any Google Workspace integration once activated. |
-| Stage-gate/FEL/Gate 0-5 terminology is the standard vocabulary oil & gas owner-operators and EPC contractors use for phase approval, distinct from generic Kanban stages [36] | Model-prior, unsourced | n/a | Templates should offer industry-standard stage-gate/FEL naming (configurable per client) instead of generic labels, so PMs recognize the model immediately. |
-| HSE is often a veto-holding, hard-blocking discipline under Oman's oil & gas safety-case/permit-to-work regimes [37] | Model-prior, unsourced | n/a | Stage-gate logic should support configuring HSE as a hard blocking gate, not just one more parallel discipline — check whether this already exists (see Section 5). |
-| Gulf engineering workforces are multilingual but English is the standard contract/documentation language [38] | Model-prior, unsourced | n/a | English-only is reasonable for this lens now; revisit only if expanding into government-facing or majority-Arabic-workforce segments. |
-| RTL/bidirectional text handling is a known failure point when Arabic mixes with Latin document codes/numbers [16] | Model-prior, unsourced | n/a | If/when Arabic support is added, embedded codes, dates, and numbers need explicit bidi isolation — a broken layout here is an immediate credibility hit. |
+| S1 | `docs/competitors/competitor-report-2026-11-28.md` | repo doc | 28 Nov 2026 |
+| S2 | `docs/user-testing/report.md` | repo doc | 7 Sep 2026 |
+| S3 | https://kissflow.com/appstore/engineering-deliverable-management | fetched (vendor) | undated |
+| S4 | https://blogs.opentext.com/understanding-the-master-document-register-within-an-engineering-capital-project | snippet (vendor) | undated |
+| S5 | https://wrenchsp.com/managing-the-master-documents-list-register | snippet (vendor) | undated |
+| S6 | https://www.designingbuildings.co.uk/wiki/Why_document_control_still_fails_UK_construction_projects | snippet | undated |
+| S7 | https://blogs.opentext.com/improve-transmittal-management-three-things-document-controllers-want-know/ | snippet (vendor) | undated |
+| S8 | https://www.procore.com/blog/what-subs-lose-when-gc-closes-project | fetched (vendor) | 13 Mar 2026 |
+| S9 | https://www.omanobserver.om/article/1184189/oman/labour/ramadhan-working-hours-announced-in-oman (official text at omannews.gov.om could not be fetched: certificate error) | snippet | Feb 2026 |
+| S10 | https://gulfbusiness.com/en/2026/oman/ramadan-2026-oman-date-working-hours-announced/ | snippet | Feb 2026 |
+| S11 | https://pwc.com/m1/en/services/tax/me-tax-legal-news/2022/sultanate-of-oman-vat-guide-on-e-commerce.html | snippet | Sep 2022 |
+| S12 | https://www.gulftoday.ae/business/2026/06/23/how-planradar-is-helping-construction-teams-build-a-clearer-record-of-work | could not fetch (403), snippet only | 23 Jun 2026 |
+| S13 | https://constructionmanagement.co.uk/consumer-messaging-apps-among-project-teams-thumbs-up-or-thumbs-down/ | snippet | undated |
+| S14 | https://www.capterra.com/p/220249/Oracle-Aconex/reviews/ | snippet | 2023–2026 reviews |
+| S15 | https://www.smartsuite.com/blog/smartsheet-review (quoting G2 reviews) | snippet | undated |
+| S16 | https://www.capterra.com/p/2030/e-Builder-Enterprise/reviews/?page=2 | snippet | undated |
+| S17 | https://help.fieldwire.com/hc/en-us/articles/360040415932 | snippet (vendor) | undated |
+| S18 | https://www.eng-tips.com/threads/struggling-project-management.495534/post-8807301 | snippet (forum) | undated |
+| S19 | https://reddit.birdcat.cafe/r/projectmanagement/controversial (r/projectmanagement mirror, "is excel that overused everywhere?") | snippet, partial mirror | undated |
+| S20 | https://www.projectteam.com/hubfs/Status%20Picklist%20Summarized%20Definitions.pdf | snippet | undated |
+| S21 | https://pdfcoffee.com/pdo-3-pdf-free.html (an unverified copy of a PDO document) | snippet | undated |
+| M1 | Wrike, "Adding an approval": https://mobbin.com/flows/7cbd6cb9-9c2c-48a2-a112-8f844ca695d2 | Mobbin | — |
+| M2 | Aboard, "Requesting document approvals": https://mobbin.com/flows/28af979c-c45a-4a0d-9183-a05335b99e1b | Mobbin | — |
+| M3 | GitBook, "Adding a change request": https://mobbin.com/flows/3db142eb-78ed-4b51-9026-40066aadcfc3 | Mobbin | — |
+| M4 | Asana, "Importing a CSV file": https://mobbin.com/flows/60b503e2-8e1e-4588-9503-c33f170dbfbf | Mobbin | — |
+| M5 | Todoist, "Importing from CSV": https://mobbin.com/flows/3a9080e1-7722-4774-984d-bce11f878b97 | Mobbin | — |
+| M6 | Height, "Inviting a guest": https://mobbin.com/flows/04f7ae38-6037-4034-b356-f84041938e57 | Mobbin | — |
+| M7 | Notion, "Inviting a guest": https://mobbin.com/flows/dd458c76-9c8e-4edb-802b-0f06a16ef0b9 | Mobbin | — |
 
-**No modality ran a single Arabic-language or GCC-localized search this run**, despite the product's Omani origin. Every fact above should be independently verified (Oman Tax Authority for VAT, Oman Ministry of Labour for Ramadan hours, real GCC forum/review sentiment) before it drives a product or pricing decision.
+---
 
-## 5. Feature wishlist, ranked (Kano)
+## Hand-off
 
-"Built?" is my best read of the product description in the brief; "check" means the description doesn't say enough to be sure.
+**Spec next, in this order:**
+1. Wishlist #4, **numbered deliverables register with export**. It is the foundation the review cycle and transmittals build on.
+2. Wishlist #3, **document review with return codes**.
+3. Wishlist #7, **Excel import and copy-a-project**.
 
-### Must-have (they leave without it)
-1. **Replace the Excel/email tracking loop with one system of record for discipline deliverables** — evidence: [1][33][42] (3 sources, incl. 1 Certain). Persona: GM/PM. Built: **yes** (this is the core product).
-2. **Every discipline task has exactly one clearly-surfaced accountable owner** — evidence: [11][20] (2 sources). Persona: Discipline lead/engineer. Built: **check** (roles exist; whether ownership is visually prominent on the task page isn't confirmed).
-3. **Audit trail / version history one click from any document, versions never deletable** — evidence: [7][53] (2 sources, 1 Certain). Persona: Discipline lead/engineer. Built: **yes**, confirmed shipped.
-4. **Immediate, explicit confirmation after any upload or stage-gate action (not just a spinner)** — evidence: [8] (1 source). Persona: all. Built: **check**.
-5. **Self-service, visible "access expires in N days" indicator + extension request for external collaborators** — evidence: [3][13] (2 sources). Persona: External contractor. Built: **check** (time-limited access exists; visible countdown UX is unconfirmed).
-6. **A documented Excel/prior-system import path for onboarding** — evidence: [6][39] (2 sources). Persona: GM/PM. Built: **check**, likely missing.
+All three store new kinds of information, and `docs/CONVENTIONS.md:292` says the schema is frozen. Each one therefore needs the owner's approval for a schema change before it is built.
 
-### Expected (they assume it)
-1. **A daily brief / my-tasks view that separates "blocking others" from ordinary open work** — evidence: [4][12][20] (3 sources). Persona: GM/PM and Discipline lead. Built: **check** (daily brief and my-tasks exist; the "blocking others" distinction is unconfirmed).
-2. **Notification filtering by relevance ("affects me" vs. "FYI")** — evidence: [15][66] (2 sources, 1 Likely). Persona: Discipline lead/engineer. Built: **check**.
-3. **A lightweight mobile/phone view of the daily brief and blockers** — evidence: [9][17] (2 sources). Persona: GM/PM, engineer. Built: **check**, likely no (product is described as desktop-first).
-4. **2FA and role-based access** — evidence: [14][21] (2 sources). Built: **yes** (explicitly in the product description).
-5. **HSE configurable as a hard blocking gate, not just a parallel discipline** — evidence: [37] (1 source). Persona: Discipline lead (HSE). Built: **check**.
+**Runners-up:** #8, a Blocked reason and Cancel task (proven in testing, but each also needs a schema change), and #12, a contractor's "your access ended" message (small).
 
-### Delighter (they tell a friend)
-1. **Industry template auto-populates a main task's full discipline breakdown in the first session** — evidence: [5][18] (2 sources). Persona: GM/PM. Built: **yes** (industry templates are in the product description).
-2. **Exportable, timestamped audit trail a contractor's own legal/QA team would accept as evidence** — evidence: [13] (1 source). Persona: External contractor. Built: **check**.
-3. **Offline queuing for document/photo upload in the field** — evidence: [10][31][65] (3 sources, 1 Likely). Persona: Engineer (field). Built: **no**, confirmed gap versus Fieldwire/PlanRadar.
-4. **Per-person Microsoft 365 / SharePoint sign-in and sync (not just one shared org connection)** — evidence: [34][72] (2 sources). Persona: GM/PM, IT-conscious buyer. Built: **no** — dormant and explicitly scoped as org-wide-only for v1 [73][Certain].
+**`ui-designer` should see:** the review panel with its return codes (#3), the register table and its phone card (#4), and the import preview (#7).
 
-## 6. What they will ask to change
-
-Predicted change requests on the *existing* product, phrased as the user would say them. These will be reconciled against real user-testing findings in the synthesis step.
-
-1. **"Why can't I just import my Excel tracker instead of retyping the whole project?"** — Reason: loss aversion/switching-cost resistance to rebuilding project structure from scratch [6], plus a broadly expected import path in this category [39]. Suggested response: ship a documented CSV/Excel import for main tasks, discipline tasks, and current document revisions as part of onboarding.
-2. **"Why do I need my laptop just to see if something's overdue while I'm at a site meeting?"** — Reason: GMs/PMs check status from a phone between site visits even though planning stays desktop-first [9][17]. Suggested response: ship a fast, read-only mobile view of the daily brief and blockers before investing in a full native app.
-3. **"How do I know my upload actually went through?"** — Reason: ambiguous confirmation states are a known abandonment trigger [8]. Suggested response: add an explicit, unmissable success state to every upload/version/stage-gate action.
-4. **"How many days do I have left before I lose access to this project?"** — Reason: external collaborators are anxious about silent lockout [3][13]. Suggested response: add a persistent "expires in N days" badge with a self-service extension request.
-5. **"Why don't I get an email or text when something's overdue?"** — Reason: no task/comment/deadline is ever emailed by design [76], but field engineers relying on reminders from other tools may expect one. Suggested response: explain this is deliberate (to avoid the notification fatigue seen elsewhere [15][66]), and consider an optional daily digest email as a middle ground.
-6. **"Why is Microsoft 365 only connected once for the whole company, not for me personally?"** — Reason: this is a known, deliberate v1 scope choice, not a bug [72][73]. Suggested response: confirm to the buyer this is intentional (one admin connects once, everyone browses through it) and that per-person sign-in is a scoped future item.
-7. **"Can I get the audit trail as a report I can hand to my own QA team or the client?"** — Reason: contractors currently trust Aconex/email-PDF because it feels like a "neutral, contractually-defensible record" [13]. Suggested response: check whether a one-click exportable audit-trail report exists; if not, add it — it directly answers a named trust gap.
-8. **"Why can't my project manager add a new user without going through Admin?"** — Reason: PM has only read-only visibility into Disciplines; only Admin gets the Users tab [56]. Suggested response: this is an intentional role boundary; revisit only if it becomes a real onboarding bottleneck.
-9. **"Why is there no offline mode for uploading site photos?"** — Reason: field connectivity is often intermittent [31], and Fieldwire/PlanRadar are praised specifically for offline/mobile strength [65][64]. Suggested response: acknowledge this as a known, accepted gap for now; flag for roadmap if field-heavy buyers push back.
-10. **"Why isn't there a Gantt chart with dependency arrows?"** — Reason: explicitly deferred/out-of-scope for this version [57]. Suggested response: confirm this was a deliberate scope decision, not an oversight, and revisit only on buyer demand.
-11. **"The site says self-serve, so why did I need an invite code to sign up?"** — Reason: production signup is currently invite-only (`SIGNUP_INVITE_CODES`), while marketing calls the model self-serve [74][75]. Suggested response: either flip signup open, or change the marketing language to "request access" until it is.
-12. **"Why do I keep getting notified about things that don't need my attention?"** — Reason: notification fatigue is a well-documented enterprise-tool abandonment driver [15], and monday.com is criticized for exactly this by default [66]. Suggested response: add "affects my task" vs. "FYI" filtering to the notification stream.
-13. **"Is there supposed to be a lead sign-off step before a discipline task closes, or not?"** — Reason: the product's own docs contradict themselves — one section says "Mark Complete" closes a task directly with no mandatory review gate [49], another still describes a Lead-confirmation/"Send back" step [50]. Suggested response: this is a docs bug, not a live product ambiguity — clarify internally that there is no mandatory review gate, and clean up the stale spec language.
-14. **"Can HSE actually block everything else from closing, the way it does on our real projects?"** — Reason: HSE is typically a hard, veto-holding gate in Gulf oil & gas governance [37]. Suggested response: check if the stage-gate model already supports a mandatory blocking discipline; if not, this is a credible, high-trust feature to add.
-
-## 7. What the repo already believed vs. what we found
-
-**Got right (repo-doc, [Certain]):**
-- The core structural bet — no per-seat friction, and a first-class way for another company to work inside one project only — is a genuine, confirmed differentiator against 8 researched competitors [61].
-- The pricing recommendation ($149-249/month flat) [68][Likely] was actually adopted: Pro shipped at $249/month [69][Certain] — a rare case of an internal recommendation being acted on and independently re-confirmed here.
-- The single shared Microsoft 365 connection and the no-email/no-SMS-notifications rule are both documented as deliberate v1 scope choices, not oversights [73][76][Certain] — worth defending as intentional design, not apologizing for as gaps.
-- Deferring Gantt dependency arrows was a stated, accepted scope decision [57][Certain], not something this research contradicts.
-
-**Got wrong or stale (repo-doc, [Certain]):**
-- Three internal contradictions sit unresolved in `ui-spec.md`: (a) whether AWAITING_REVIEW is a mandatory lead-confirmation gate or not [49][50]; (b) whether a 25MB upload limit is enforced or "not yet defined" [51][52]; (c) whether deleting a document's Latest revision promotes the previous one, or whether individual versions can never be deleted at all [53][54]. All three read as leftover draft text, not real product ambiguity — but they will confuse the next person who builds against these docs.
-- `design-notes.md`'s blanket claim that Admin nav is visible to Admin/GM and PM alike is contradicted by the actual, narrower access rule: only Admin gets the Users tab; PM's Disciplines view is read-only [56].
-- The Candara font stack and `--olng-*` brand tokens are explicitly OLNG-fleet-specific leftovers that should not survive the Tielora rebrand for a global B2B audience [58][45] — the docs themselves flag this as superseded.
-- The "self-serve" positioning claim in the competitor report [75] does not match the production reality of invite-only signup [74] — a real discrepancy to reconcile before this claim is used in external marketing.
-
-**Never considered (gap, not a contradiction):**
-- The external contractor's actual lived experience — not what Tielora built for him, but how he experiences *any* time-limited access system — has essentially no evidence anywhere in this corpus.
-- No GCC/Arabic-specific research was ever run with real sources: Ramadan working-hour rules, the Oman VAT rate, and RTL/bidi UX expectations are all unverified guesses, despite the product's Omani origin.
-- The actual, real-world pain of tracking discipline deliverables in Excel and email was never independently checked against a forum, review, or complaint thread — it is only ever restated from the product's own framing.
-
-## 8. Sources
-
-Evidence-type/confidence key: repo-doc + high → **Certain**; repo-doc/model-prior + medium → **Likely**; model-prior + low → **Guessing** (per the mapping rule, all "low" confidence claims are downgraded to Guessing regardless of stated evidence type, since the underlying research runs could not complete live search or fetch).
-
-| # | Claim (short) | Evidence type | Confidence | Source title | Host | URL / file:line | Date |
-|---|---|---|---|---|---|---|---|
-| 1 | GM/PM persona: functional/emotional/social job to be done | model-prior | Guessing | model prior knowledge (unsourced) | n/a | n/a | n/a |
-| 2 | Discipline leads experience uploads as compliance overhead, not help | model-prior | Guessing | model prior knowledge (unsourced) | n/a | n/a | n/a |
-| 3 | External collaborators anxious about silent lockout | model-prior | Guessing | model prior knowledge (unsourced) | n/a | n/a | n/a |
-| 4 | Habit-loop framework (cue/routine/reward) applies to daily brief | model-prior | Guessing | model prior knowledge (unsourced) | n/a | n/a | n/a |
-| 5 | "Aha moment" PLG concept — one fast value-confirming state | model-prior | Guessing | model prior knowledge (unsourced) | n/a | n/a | n/a |
-| 6 | Loss aversion/switching-cost resistance to migrating off Excel | model-prior | Guessing | model prior knowledge (unsourced) | n/a | n/a | n/a |
-| 7 | Audit trail as a trust anchor for regulated-industry engineers | model-prior | Guessing | model prior knowledge (unsourced) | n/a | n/a | n/a |
-| 8 | Ambiguous upload/approval flow is an abandonment trigger | model-prior | Guessing | model prior knowledge (unsourced) | n/a | n/a | n/a |
-| 9 | GM/PM desktop-first but checks status from phone | model-prior | Guessing | model prior knowledge (unsourced) | n/a | n/a | n/a |
-| 10 | Field engineers face inconsistent connectivity; competitors differentiate on offline | model-prior | Guessing | model prior knowledge (unsourced) | n/a | n/a | n/a |
-| 11 | Clear single ownership per task drives completion | model-prior | Guessing | model prior knowledge (unsourced) | n/a | n/a | n/a |
-| 12 | Stage gates create "blocked on me" social pressure | model-prior | Guessing | model prior knowledge (unsourced) | n/a | n/a | n/a |
-| 13 | External relationships run on Aconex/email as "defensible record" | model-prior | Guessing | model prior knowledge (unsourced) | n/a | n/a | n/a |
-| 14 | 2FA/time-limited access: trust signal for admins, friction for occasional contractors | model-prior | Guessing | model prior knowledge (unsourced) | n/a | n/a | n/a |
-| 15 | Notification fatigue drives enterprise tool abandonment | model-prior | Guessing | model prior knowledge (unsourced) | n/a | n/a | n/a |
-| 16 | RTL/bidi text handling is a known GCC UX challenge | model-prior | Guessing | model prior knowledge (unsourced) | n/a | n/a | n/a |
-| 17 | Phone-first behavior common among GCC field/site users | model-prior | Guessing | model prior knowledge (unsourced) | n/a | n/a | n/a |
-| 18 | PM's first "aha" = seeing discipline breakdown from a template | model-prior | Guessing | model prior knowledge (unsourced) | n/a | n/a | n/a |
-| 19 | Generic PM tools criticized for lacking document versioning/stage gates | model-prior | Guessing | model prior knowledge (unsourced) | n/a | n/a | n/a |
-| 20 | Coordination-cost literature: chasing people is a core PM complaint | model-prior | Guessing | model prior knowledge (unsourced) | n/a | n/a | n/a |
-| 21 | Regulated-industry buyers are risk-averse, want trust signals pre-signup | model-prior | Guessing | model prior knowledge (unsourced) | n/a | n/a | n/a |
-| 22 | Session's WebSearch budget was exhausted before this task's queries ran | fetched-page | Certain | Tool error output this session | n/a | n/a | n/a |
-| 23 | EPC/O&G firms require SOC2/ISO27001, SSO, 2FA before procurement | model-prior | Guessing | General enterprise SaaS procurement practice, unsourced | n/a | n/a | n/a |
-| 24 | Aconex is the incumbent EDMS on Gulf EPC/LNG megaprojects | model-prior | Guessing | General industry knowledge, unsourced | n/a | n/a | n/a |
-| 25 | Procore/PlanRadar/Fieldwire/ACC originated in field/site management, not discipline coordination | model-prior | Guessing | General knowledge, unsourced | n/a | n/a | n/a |
-| 26 | Asana/ClickUp/monday/Wrike lack discipline/version/stage-gate concepts | model-prior | Guessing | General knowledge, unsourced | n/a | n/a | n/a |
-| 27 | AEC SaaS pricing bands roughly $30-60/user/mo to $100+/user/mo | model-prior | Guessing | General recollection, unsourced, needs verification | n/a | n/a | n/a |
-| 28 | GCC O&G buyers expect data residency/audit-trail assurances | model-prior | Guessing | General knowledge, unsourced | n/a | n/a | n/a |
-| 29 | GCC observes Friday-Saturday weekend (Sun-Thu work week) | model-prior | Guessing | General knowledge, unsourced | n/a | n/a | n/a |
-| 30 | Ramadan shortens Gulf working hours (~6 hrs/day) | model-prior | Guessing | General knowledge, unsourced, needs verification | n/a | n/a | n/a |
-| 31 | Field sites often have poor connectivity, mid-range Android devices | model-prior | Guessing | General knowledge, unsourced | n/a | n/a | n/a |
-| 32 | Time-limited external access tied to contract/phase, admin'd by project controls | model-prior | Guessing | General knowledge, unsourced | n/a | n/a | n/a |
-| 33 | GM/PMs cite Excel+email tracking as top operational pain | model-prior | Guessing | General industry-observed pattern, unsourced | n/a | n/a | n/a |
-| 34 | Microsoft 365 dominates Gulf/international engineering firm office stacks | model-prior | Guessing | General knowledge, unsourced | n/a | n/a | n/a |
-| 35 | Oman applies 5% VAT to B2B services incl. SaaS | model-prior | Guessing | General knowledge, unsourced, needs verification | n/a | n/a | n/a |
-| 36 | Stage-gate/FEL/Gate 0-5 terminology standard in oil & gas capital projects | model-prior | Guessing | General knowledge, unsourced | n/a | n/a | n/a |
-| 37 | HSE is a first-class, often veto-holding discipline in Gulf O&G/construction | model-prior | Guessing | General knowledge, unsourced | n/a | n/a | n/a |
-| 38 | Gulf workforce multilingual; English is standard contract/documentation language | model-prior | Guessing | General knowledge, unsourced | n/a | n/a | n/a |
-| 39 | Buyers expect a data-import path from Excel/prior EDMS | model-prior | Guessing | General industry expectation, unsourced | n/a | n/a | n/a |
-| 40 | Jira seen as a developer tool by non-technical PMs | model-prior | Guessing | General knowledge, unsourced | n/a | n/a | n/a |
-| 41 | Smartsheet used as a no-setup spreadsheet-native stopgap tracker | model-prior | Guessing | General knowledge, unsourced | n/a | n/a | n/a |
-| 42 | GM/PM "tired of Excel and email" is the product's own founding reason | repo-doc | Certain | Tielora repo docs | repo | design-notes.md:31 / competitor-analysis:14 | n/a |
-| 43 | Design research distilled from Mobbin studies of 10 named products | repo-doc | Certain | Tielora repo docs | repo | design-notes.md:7 | n/a |
-| 44 | Brand tokens are hard Oman LNG constraints | repo-doc | Certain | Tielora repo docs | repo | design-notes.md:9-24 | n/a |
-| 45 | design-notes.md/ui-spec.md flagged stale post-rebrand; live tokens are --brand-* | repo-doc | Certain | Tielora repo docs | repo | design-notes.md:3-5; ui-spec.md:3-5 | n/a |
-| 46 | Sail motif restricted to login/empty states only | repo-doc | Certain | Tielora repo docs | repo | design-notes.md:20 | n/a |
-| 47 | Login tagline: "Multidisciplinary coordination for engineering teams" | repo-doc | Certain | Tielora repo docs | repo | design-notes.md:39; ui-spec.md:48 | n/a |
-| 48 | Dashboard KPI tiles: Total/In progress/Completed/Blocked/Overdue/Due soon | repo-doc | Certain | Tielora repo docs | repo | design-notes.md:31; ui-spec.md:106 | n/a |
-| 49 | No mandatory review-confirmation gate; Mark Complete closes directly | repo-doc | Certain | Tielora repo docs | repo | ui-spec.md:11-13 | n/a |
-| 50 | CONTRADICTION: stale text still describes a mandatory Lead-confirmation step | repo-doc | Certain | Tielora repo docs | repo | ui-spec.md:289-300 vs 11-13, 502 | n/a |
-| 51 | Upload limits enforced: 25MB, magic-number whitelist | repo-doc | Certain | Tielora repo docs | repo | ui-spec.md:14 | n/a |
-| 52 | CONTRADICTION: stale text says no upload limit is defined | repo-doc | Certain | Tielora repo docs | repo | ui-spec.md:484, 504 | n/a |
-| 53 | Document versions can never be deleted, only whole documents soft-deleted | repo-doc | Certain | Tielora repo docs | repo | ui-spec.md:16 | n/a |
-| 54 | CONTRADICTION: stale text describes deleting Latest promoting previous version | repo-doc | Certain | Tielora repo docs | repo | ui-spec.md:350, 503 | n/a |
-| 55 | New users get admin-set/system-generated password; no SSO/AD yet | repo-doc | Certain | Tielora repo docs | repo | ui-spec.md:15, 429, 505 | n/a |
-| 56 | PM has read-only Disciplines view; only Admin gets Users tab | repo-doc | Certain | Tielora repo docs | repo | ui-spec.md:17, 416-417, 507 | n/a |
-| 57 | Gantt dependency arrows explicitly deferred/out of scope | repo-doc | Certain | Tielora repo docs | repo | ui-spec.md:18, 328, 506 | n/a |
-| 58 | Font stack is Candara (chosen for OLNG's Windows fleet) | repo-doc | Certain | Tielora repo docs | repo | design-notes.md:19 | n/a |
-| 59 | Discipline-task page has one dominant, self-explaining action | repo-doc | Certain | Tielora repo docs | repo | design-notes.md:34; ui-spec.md:296-298 | n/a |
-| 60 | Confirmed shipped: discipline-task model, external access, Gantt, dormant MS365/Paddle, flat pricing | repo-doc | Certain | Tielora repo docs | repo | report-2026-09-01.md:6, 12-14 | 2026-09-01 |
-| 61 | No researched competitor offers first-class no-extra-seat external access | repo-doc | Certain | Tielora repo docs | repo | report-2026-09-01.md:44 | 2026-09-01 |
-| 62 | Asana: guests can invite guests with zero admin control below Enterprise | repo-doc | Likely | Tielora repo docs | repo | report-2026-09-01.md:42 | 2026-09-01 |
-| 63 | Procore: praised at scale, but opaque quote-only sales is the top complaint | repo-doc | Likely | Tielora repo docs | repo | report-2026-09-01.md:38 | 2026-09-01 |
-| 64 | PlanRadar: praised mobile workflow (4.3★), onboarding-overload complaint | repo-doc | Likely | Tielora repo docs | repo | report-2026-09-01.md:39 | 2026-09-01 |
-| 65 | Fieldwire: simple/fast, strong offline; clunky sync, no time tracking | repo-doc | Likely | Tielora repo docs | repo | report-2026-09-01.md:40 | 2026-09-01 |
-| 66 | monday.com: 3-seat minimum friction; notification overload complaint | repo-doc | Likely | Tielora repo docs | repo | report-2026-09-01.md:41 | 2026-09-01 |
-| 67 | ClickUp: "Learning Curve" top G2 complaint (1,752+ mentions) | repo-doc | Likely | Tielora repo docs | repo | report-2026-09-01.md:43 | 2026-09-01 |
-| 68 | Recommended Pro pricing raised to $149-249/month flat | repo-doc | Likely | Tielora repo docs | repo | report-2026-09-01.md:10, 79-84 | 2026-09-01 |
-| 69 | Pricing recommendation adopted: Pro shipped at $249/month | repo-doc | Certain | Tielora repo docs | repo | GO-LIVE.md:401-405 | 2026-09-01 |
-| 70 | Missing vs. competitors: RFI/submittal workflow, drawing markup (high impact) | repo-doc | Likely | Tielora repo docs | repo | report-2026-09-01.md:49-53 | 2026-09-01 |
-| 71 | Explicit skip candidates: BIM/3D viewing, ACV pricing, deep BI, native mobile | repo-doc | Likely | Tielora repo docs | repo | report-2026-09-01.md:60-64 | 2026-09-01 |
-| 72 | Weak spots: webhook-paste Slack/Teams; org-wide-only MS365 connection | repo-doc | Likely | Tielora repo docs | repo | report-2026-09-01.md:56-58 | 2026-09-01 |
-| 73 | Single shared MS365 connection is a deliberate v1 scope choice | repo-doc | Certain | Tielora repo docs | repo | GO-LIVE.md:590-594 | 2026-09-01 |
-| 74 | Production signup is invite-only until SIGNUPS_OPEN is set | repo-doc | Certain | Tielora repo docs | repo | GO-LIVE.md:24 | 2026-09-01 |
-| 75 | Report calls Tielora's model "fast" and "self-serve" vs. quote-gated rivals | repo-doc | Likely | Tielora repo docs | repo | report-2026-09-01.md:69-70 | 2026-09-01 |
-| 76 | No task/comment/deadline is ever emailed or texted, by design | repo-doc | Certain | Tielora repo docs | repo | GO-LIVE.md:575-579 | 2026-09-01 |
-| 77 | Web search budget exhausted before Arabic/GCC-specific queries could run | model-prior | Guessing | model prior knowledge (unsourced) | n/a | n/a | n/a |
-| 78 | Oman VAT: 5%, introduced April 2021 (unverified this run) | model-prior | Guessing | model prior knowledge (unsourced) | n/a | n/a | n/a |
-| 79 | UAE VAT 5%, Saudi VAT 15% (unverified this run) | model-prior | Guessing | model prior knowledge (unsourced) | n/a | n/a | n/a |
-| 80 | Oman Ramadan hours reduction ~2 hrs/day (unverified this run) | model-prior | Guessing | model prior knowledge (unsourced) | n/a | n/a | n/a |
-| 81 | Oracle Primavera Unifier/P6: poor fit for firms without a PMO | model-prior | Guessing | model prior knowledge (unsourced) | n/a | n/a | n/a |
-| 82 | e-Builder/CMiC: owner-side, sales-led enterprise procurement | model-prior | Guessing | model prior knowledge (unsourced) | n/a | n/a | n/a |
-| 83 | InEight/Bentley AssetWise: skewed toward megaproject owners | model-prior | Guessing | model prior knowledge (unsourced) | n/a | n/a | n/a |
-
-**Blocked hosts (attempted, could not fetch — snippet only, and in several cases not even a snippet):**
-- procore.com — could not fetch, blocked by sandbox egress proxy
-- planradar.com — could not fetch, blocked by sandbox egress proxy
-- fieldwire.com — could not fetch, blocked by sandbox egress proxy
-- construction.autodesk.com (Autodesk Construction Cloud) — could not fetch, blocked by sandbox egress proxy
-- asana.com — could not fetch, blocked by sandbox egress proxy
-- iso.org — could not fetch, blocked by sandbox egress proxy
-
-Additionally, the WebSearch tool itself returned zero results for every query across five of seven modalities (competitors, sentiment, market, gap-1, gap-2, gap-3, gap-4 partially) because the session's search budget (200/200) was exhausted before this task's queries executed — not a host-blocking issue, but the reason so much of this document is marked Guessing rather than Certain or Likely.
+**Housekeeping:** the three existing specs in `Agents/docs/specs/tielora/` still say "NOT BUILT", but the code suggests they are built. A re-test round should confirm this before anyone trusts those status lines.
