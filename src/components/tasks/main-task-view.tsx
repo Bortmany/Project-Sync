@@ -617,7 +617,7 @@ export function MainTaskView({ taskId }: { taskId: string }) {
                       }`}
                     >
                       <DisciplineDot colorHex={item.colorHex} code={item.code} showCode />
-                      <span className="w-full min-w-0 basis-full text-sm font-semibold text-[var(--brand-ink)] sm:w-auto sm:flex-1 sm:basis-40">
+                      <span className="w-full min-w-0 basis-full break-words [overflow-wrap:anywhere] text-sm font-semibold text-[var(--brand-ink)] sm:w-auto sm:flex-1 sm:basis-40">
                         {item.title}
                       </span>
                       {item.assigneeName ? (

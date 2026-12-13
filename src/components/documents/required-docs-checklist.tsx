@@ -61,7 +61,7 @@ export function RequiredDocsChecklist({
               {requirement.isSatisfied ? "Uploaded:" : "Still missing:"}
             </span>
 
-            <span className="min-w-0 flex-1 basis-40 text-sm text-[var(--brand-ink)]">
+            <span className="min-w-0 flex-1 basis-40 break-words [overflow-wrap:anywhere] text-sm text-[var(--brand-ink)]">
               {requirement.name}
             </span>
 
@@ -119,7 +119,7 @@ export function RequiredDocsChecklist({
         );
       })}
       {!canUpload ? (
-        <li className="py-2 text-xs text-[var(--brand-gray)]">
+        <li className="break-words [overflow-wrap:anywhere] py-2 text-xs text-[var(--brand-gray)]">
           Filed by the {task.disciplineName} team.
         </li>
       ) : null}

@@ -35,7 +35,8 @@ export function ActivityItem({ item }: { item: ActivityItemDTO }) {
   const repeatsName = Boolean(item.actorName) && item.summary.startsWith(item.actorName as string);
 
   const body: ReactNode = (
-    <span className="text-sm text-[var(--brand-text)]">
+    // An audit line quotes titles and names, which can be one long unbroken word: it wraps.
+    <span className="break-words [overflow-wrap:anywhere] text-sm text-[var(--brand-text)]">
       {item.actorName && !repeatsName ? (
         <span className="font-semibold text-[var(--brand-ink)]">{item.actorName} </span>
       ) : null}

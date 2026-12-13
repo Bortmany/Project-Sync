@@ -2786,5 +2786,8 @@ About the two seed steps:
   plus `break-words [overflow-wrap:anywhere]`: the shared `Modal` title (its Close button stays on
   screen), `Breadcrumb`, the project, main-task and discipline-task headings, toasts (also capped
   to the screen width), `Field` help and error lines, the project brief's task rows and New main
-  task's discipline rows and title hint. `CellText` and `PhoneCard` already wrapped. Every other `shortText` box answers "Keep this
+  task's discipline rows and title hint; on the task pages, the "Discipline progress" rows, the
+  discipline name line and "Part of: <main task>", the required-documents list, the dependencies
+  card and its dialogs, document group headings, the delete-document check and the activity lines.
+  `CellText` and `PhoneCard` already wrapped. Every other `shortText` box answers "Keep this
   to 200 characters or fewer." instead of the checking library's stock wording.

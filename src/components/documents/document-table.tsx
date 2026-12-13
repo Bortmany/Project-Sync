@@ -95,7 +95,7 @@ function DeleteDialog({
       <div className="space-y-3">
         {/* The server's refusals are shown word for word — they explain what to do next. */}
         {error ? <ErrorBanner message={error} /> : null}
-        <p className="text-sm">
+        <p className="break-words [overflow-wrap:anywhere] text-sm">
           “{document.title}” will stop showing in the documents list. Its{" "}
           {document.versionsCount === 1 ? "revision" : `${document.versionsCount} revisions`} and the
           audit trail stay on record — nothing is erased.
@@ -135,7 +135,7 @@ function DocumentRow({
           <button
             type="button"
             onClick={onOpenHistory}
-            className="inline-flex min-h-11 items-center min-w-0 max-w-xs break-words text-left font-semibold text-[var(--brand-primary)] hover:underline"
+            className="inline-flex min-h-11 items-center min-w-0 max-w-xs break-words [overflow-wrap:anywhere] text-left font-semibold text-[var(--brand-primary)] hover:underline"
           >
             {document.title}
           </button>
@@ -402,7 +402,7 @@ export function DocumentTable({
       {groups.map((group) => (
         <section key={group.key} className="space-y-2">
           {group.label ? (
-            <h3 className="text-[11px] font-semibold uppercase tracking-wide text-[var(--brand-gray)]">
+            <h3 className="break-words [overflow-wrap:anywhere] text-[11px] font-semibold uppercase tracking-wide text-[var(--brand-gray)]">
               {group.label} ({group.documents.length})
             </h3>
           ) : null}

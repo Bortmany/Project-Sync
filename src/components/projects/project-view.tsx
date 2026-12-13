@@ -87,7 +87,7 @@ export function EditProjectDialog({
       title="Edit project"
       onClose={cancel}
       footer={
-        <>
+        <div className="flex items-start gap-2">
           <Button variant="ghost" onClick={cancel}>
             Cancel
           </Button>
@@ -138,7 +138,7 @@ export function EditProjectDialog({
               </span>
             ) : null}
           </div>
-        </>
+        </div>
       }
     >
       <div className="space-y-3">
