@@ -2764,7 +2764,9 @@ About the two seed steps:
   discipline on New project's step 2 clears it from every person's row on step 3 (a contractor's
   row keeps their account's discipline and its own "tick it again" note). The clearing happens
   when the person LEAVES step 2, so unticking and ticking again there keeps everyone's pick, and
-  Create project never sends a discipline the project does not run.
+  a row still naming a discipline the project does not run counts as unfinished (`teamRowProblem()`:
+  grey Create project with a reason); the value is never quietly dropped, and the server's own
+  refusal stays the last line of defence.
 - **The people search (`UserPicker`) opens its list only on typing, a click or the down arrow** —
   not merely on focus. "Add a member" opens with the cursor in it and no list, so one Escape
   closes the dialog; with a list visibly open, the first Escape closes just the list.

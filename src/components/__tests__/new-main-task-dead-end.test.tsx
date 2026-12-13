@@ -106,7 +106,7 @@ vi.mock("@/components/actions", () => actions);
 
 import { ProjectView } from "@/components/projects/project-view";
 import { NewMainTaskDialog } from "@/components/tasks/new-main-task-dialog";
-import { NewProjectDialog } from "@/components/projects/new-project-dialog";
+import { NewProjectDialog, teamRowProblem } from "@/components/projects/new-project-dialog";
 import { ProjectTeamTab } from "@/components/projects/project-team-tab";
 import { ToastProvider } from "@/components/ui";
 import type { MeDTO } from "@/components/hooks/use-api";
@@ -376,6 +376,30 @@ describe("A main task title that is too long once a discipline name is put in fr
     expect(create.disabled).toBe(false);
   });
 
+  it("ticking or unticking a discipline also takes the refusal away", async () => {
+    actions.createMainTask.mockResolvedValue({
+      ok: false,
+      error: "Please check the highlighted fields.",
+      fieldErrors: { "disciplineTasks.0.title": ["Keep this to 200 characters or fewer."] },
+    });
+    render(
+      <NewMainTaskDialog open onClose={() => undefined} onOpenTeam={() => undefined} project={longDisciplineProject()} />,
+      { wrapper: Providers },
+    );
+    await fillAllButTitle();
+    await user.click(screen.getByLabelText("Title"));
+    await user.keyboard("Pump skid");
+    await user.click(screen.getByRole("button", { name: "Create main task" }));
+    expect(await screen.findByText(/With a discipline name added in front/)).toBeTruthy();
+    const create = screen.getByRole("button", { name: "Create main task" }) as HTMLButtonElement;
+    expect(create.disabled).toBe(true);
+
+    await user.click(screen.getByRole("checkbox", { name: new RegExp(LONG) })); // unticked
+    expect(screen.queryByText(/With a discipline name added in front/)).toBeNull();
+    expect(screen.queryByText("Couldn't create this task. Try again.")).toBeNull();
+    expect(reasonsFor(create)).not.toContain("Shorten the title");
+  });
+
   it("a second problem in the same refusal keeps the general banner", async () => {
     actions.createMainTask.mockResolvedValue({
       ok: false,
@@ -444,6 +468,30 @@ describe("A 200-character name with no spaces never pushes the page or the dialo
     await user.click(screen.getByLabelText("Title"));
     await user.paste("T".repeat(150));
     expect(screen.getByText(/Discipline task titles default to/).className).toContain(WRAP);
+  });
+});
+
+describe("A person's row naming a discipline the project no longer runs", () => {
+  const colleague = { id: "u-2", name: "Salma", email: "s@example.com", role: "ENGINEER" as const, disciplineId: null };
+
+  it("counts as unfinished — Create project stays grey with a reason, for a manager too", () => {
+    const reason =
+      "This discipline isn't on the project any more. Choose another, or tick it again in the previous step.";
+    expect(teamRowProblem({ user: colleague, projectRole: "ENGINEER", disciplineId: "d-gone" }, ["d-mech"])).toBe(reason);
+    expect(
+      teamRowProblem({ user: colleague, projectRole: "PROJECT_MANAGER", disciplineId: "d-gone" }, ["d-mech"]),
+    ).toBe(reason);
+  });
+
+  it("a ticked discipline, or none for a manager, is fine; a contractor keeps their own note", () => {
+    expect(teamRowProblem({ user: colleague, projectRole: "ENGINEER", disciplineId: "d-mech" }, ["d-mech"])).toBeNull();
+    expect(teamRowProblem({ user: colleague, projectRole: "PROJECT_MANAGER", disciplineId: "" }, ["d-mech"])).toBeNull();
+    expect(teamRowProblem({ user: colleague, projectRole: "ENGINEER", disciplineId: "" }, ["d-mech"])).toBe(
+      "Choose a discipline for this engineer.",
+    );
+    expect(
+      teamRowProblem({ user: { ...colleague, role: "EXTERNAL" }, projectRole: "EXTERNAL", disciplineId: "d-gone" }, []),
+    ).toBeNull();
   });
 });
 

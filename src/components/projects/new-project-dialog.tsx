@@ -57,6 +57,26 @@ function listOf(items: string[]): string {
   return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 }
 
+/**
+ * Why a colleague's row on the people step is holding Create project back, or null. A discipline the
+ * project no longer runs counts as unfinished (step 2's clearing normally prevents it; the server's
+ * own refusal is the last line of defence, so the value is sent as it is, never quietly dropped).
+ * Contractors keep their own fuller note (ContractorRowHint).
+ */
+export function teamRowProblem(
+  row: { user: PickedUser | null; projectRole: RoleName; disciplineId: string },
+  tickedDisciplineIds: readonly string[],
+): string | null {
+  if (!row.user) return "Pick a person for this row, or remove it.";
+  if (row.user.role === "EXTERNAL") return null;
+  if (row.disciplineId && !tickedDisciplineIds.includes(row.disciplineId)) {
+    return "This discipline isn't on the project any more. Choose another, or tick it again in the previous step.";
+  }
+  if (row.projectRole === "PROJECT_MANAGER" || row.disciplineId) return null;
+  const role = row.projectRole === "DISCIPLINE_LEAD" ? "discipline lead" : "engineer";
+  return `Choose a discipline for this ${role}.`;
+}
+
 function newKey(): string {
   return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
@@ -289,7 +309,7 @@ export function NewProjectDialog({
     members.every(
       (row) =>
         row.user &&
-        (row.projectRole === "PROJECT_MANAGER" || row.disciplineId.length > 0) &&
+        rowProblem(row) === null &&
         (row.user.role !== "EXTERNAL" || contractorRowProblem(row.user.disciplineId) === null),
     );
 
@@ -298,11 +318,7 @@ export function NewProjectDialog({
    * (ContractorRowHint); this covers the empty row and the missing discipline.
    */
   function rowProblem(row: MemberRow): string | null {
-    if (!row.user) return "Pick a person for this row, or remove it.";
-    if (row.projectRole === "PROJECT_MANAGER" || row.user.role === "EXTERNAL") return null;
-    if (row.disciplineId) return null;
-    const role = row.projectRole === "DISCIPLINE_LEAD" ? "discipline lead" : "engineer";
-    return `Choose a discipline for this ${role}.`;
+    return teamRowProblem(row, disciplineIds);
   }
 
   // Which rows still need something, named by what the person can see on them: the name picked on
@@ -364,9 +380,9 @@ export function NewProjectDialog({
             .map((row) => ({
               userId: row.user?.id ?? "",
               projectRole: row.projectRole,
-              // Never a discipline the project does not run (a backstop to the step-2 clearing above).
-              disciplineId:
-                row.disciplineId && disciplineIds.includes(row.disciplineId) ? row.disciplineId : null,
+              // Sent as it is: a discipline the project does not run is caught above (rowProblem)
+              // and, failing that, refused by the server — never quietly turned into "none".
+              disciplineId: row.disciplineId || null,
             })),
         }),
       {

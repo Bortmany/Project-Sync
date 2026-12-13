@@ -149,6 +149,13 @@ export function NewMainTaskDialog({
   const afterClose = useRef<FocusAfterClose | null>(null);
 
   function toggleDiscipline(disciplineId: string) {
+    // A refusal about the combined title may no longer apply once the ticked disciplines change
+    // (a different longest name): its line and the button's grey state go, as when the title changes.
+    if (combinedRefused) {
+      if (onlyTitleRefused) clearError();
+      setCombinedRefused(false);
+      setOnlyTitleRefused(false);
+    }
     setRows((current) => {
       if (current[disciplineId]) {
         const next = { ...current };
