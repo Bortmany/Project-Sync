@@ -64,6 +64,12 @@ type FieldWrapProps = {
    * outside the label, so the box's name stays just the label, and the box is told about it.
    */
   counter?: { text: string; over: boolean };
+  /**
+   * What a screen reader is told when the error appears, when the error itself changes on every key
+   * press (a length that counts up). The visible line is then not a live region; this steady text is,
+   * so it is said once when the box goes wrong rather than re-read after every key.
+   */
+  errorAnnouncement?: string;
   children: ReactNode;
 };
 
@@ -73,7 +79,7 @@ type FieldWrapProps = {
  * it appears (role="alert"), so a screen reader hears a refusal that is shown only under the field.
  * The line sits outside the label, so it is not read a second time as part of the box's name.
  */
-export function Field({ label, hint, error, counter, children }: FieldWrapProps) {
+export function Field({ label, hint, error, counter, errorAnnouncement, children }: FieldWrapProps) {
   const id = useId();
   const messageId = error || hint ? `${id}-message` : undefined;
   const counterId = counter ? `${id}-counter` : undefined;
@@ -112,12 +118,21 @@ export function Field({ label, hint, error, counter, children }: FieldWrapProps)
         </span>
       ) : null}
       {error ? (
-        <span id={messageId} role="alert" className="block text-xs text-[var(--status-blocked)]">
+        <span
+          id={messageId}
+          role={errorAnnouncement ? undefined : "alert"}
+          className="block text-xs text-[var(--status-blocked)]"
+        >
           {error}
         </span>
       ) : hint ? (
         <span id={messageId} className="block text-xs text-[var(--brand-gray)]">
           {hint}
+        </span>
+      ) : null}
+      {error && errorAnnouncement ? (
+        <span role="alert" className="sr-only">
+          {errorAnnouncement}
         </span>
       ) : null}
     </div>

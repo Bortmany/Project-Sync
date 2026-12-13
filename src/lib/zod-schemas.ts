@@ -109,6 +109,13 @@ export function projectNameTooLong(name: string): string | null {
   return `Project names can be up to ${PROJECT_NAME_MAX} characters. This one is ${length}.`;
 }
 
+/**
+ * What a screen reader hears, once, when a name or code goes out of range as it is typed. The
+ * visible sentence carries the live length; this one does not, so it is not re-read on every key.
+ */
+export const PROJECT_NAME_TOO_LONG_ANNOUNCEMENT = `Project names can be up to ${PROJECT_NAME_MAX} characters. Shorten this one.`;
+export const PROJECT_CODE_OUT_OF_RANGE_ANNOUNCEMENT = `Project codes are ${PROJECT_CODE_MIN} to ${PROJECT_CODE_MAX} characters. Change this one.`;
+
 /** "Project codes are 2 to 20 characters. This one is 1." — or null when the code is empty or fits. */
 export function projectCodeOutOfRange(code: string): string | null {
   const length = code.trim().length;

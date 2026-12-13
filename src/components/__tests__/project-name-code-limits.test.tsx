@@ -101,6 +101,15 @@ describe("New project step 1: the name", () => {
     expect(nextReason()).toBe("Shorten the name to continue.");
     expect(screen.queryByText("Invalid input")).toBeNull();
 
+    // A screen reader hears one steady sentence, not the counting line after every key.
+    const visible = screen.getByText("Project names can be up to 200 characters. This one is 250.");
+    expect(visible.getAttribute("role")).toBeNull();
+    const alerts = () => screen.getAllByRole("alert").map((alert) => alert.textContent);
+    expect(alerts()).toEqual(["Project names can be up to 200 characters. Shorten this one."]);
+    await user.keyboard("xyz");
+    expect(screen.getByText("Project names can be up to 200 characters. This one is 253.")).toBeTruthy();
+    expect(alerts()).toEqual(["Project names can be up to 200 characters. Shorten this one."]);
+
     // Trimmed to exactly 200, Next works.
     fireEvent.change(box, { target: { value: "x".repeat(200) } });
     expect(counter.textContent).toBe("200 / 200");
@@ -138,6 +147,9 @@ describe("New project step 1: the code", () => {
     await pasteInto(code, "A".repeat(30));
     expect(code.value).toHaveLength(30);
     expect(screen.getByText("Project codes are 2 to 20 characters. This one is 30.")).toBeTruthy();
+    expect(screen.getAllByRole("alert").map((alert) => alert.textContent)).toEqual([
+      "Project codes are 2 to 20 characters. Change this one.",
+    ]);
     expect(next().disabled).toBe(true);
     expect(nextReason()).toBe("Make the code 2 to 20 characters to continue.");
 
@@ -169,5 +181,15 @@ describe("Edit project: the same counter and message for Name", () => {
     expect(screen.getByText("Project names can be up to 200 characters. This one is 213.")).toBeTruthy();
     expect((screen.getByRole("button", { name: "Save changes" }) as HTMLButtonElement).disabled).toBe(true);
     expect(screen.queryByText("Invalid input")).toBeNull();
+    expect(screen.getAllByRole("alert").map((alert) => alert.textContent)).toEqual([
+      "Project names can be up to 200 characters. Shorten this one.",
+    ]);
+  });
+
+  it("any other error on the form still announces itself as before", () => {
+    render(<EditProjectDialog project={PROJECT} open onClose={() => undefined} />, { wrapper: Providers });
+    fireEvent.change(screen.getByLabelText("Start date"), { target: { value: "2027-03-31" } });
+    fireEvent.change(screen.getByLabelText(/Deadline/), { target: { value: "2027-01-01" } });
+    expect(screen.getByText("Deadline can't be before the start date.").getAttribute("role")).toBe("alert");
   });
 });

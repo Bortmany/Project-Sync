@@ -24,7 +24,9 @@ import {
 import {
   PROJECT_CODE_MAX,
   PROJECT_CODE_MIN,
+  PROJECT_CODE_OUT_OF_RANGE_ANNOUNCEMENT,
   PROJECT_NAME_MAX,
+  PROJECT_NAME_TOO_LONG_ANNOUNCEMENT,
   projectCodeOutOfRange,
   projectNameTooLong,
   type RoleName,
@@ -414,7 +416,7 @@ export function NewProjectDialog({
                 Next
               </Button>
               {step1Reasons.length > 0 ? (
-                <span id="new-project-next-reason" className="text-xs text-[var(--brand-gray)]">
+                <span id="new-project-next-reason" className="text-right text-xs text-[var(--brand-gray)]">
                   {step1Reasons.join(" ")}
                 </span>
               ) : null}
@@ -471,6 +473,10 @@ export function NewProjectDialog({
                 over: nameTooLong !== null,
               }}
               error={fieldError(fieldErrors, "name") ?? nameTooLong ?? undefined}
+              // The visible line counts the length; a screen reader hears a steady sentence once.
+              errorAnnouncement={
+                !fieldError(fieldErrors, "name") && nameTooLong ? PROJECT_NAME_TOO_LONG_ANNOUNCEMENT : undefined
+              }
             >
               <Input
                 ref={nameBox}
@@ -486,6 +492,9 @@ export function NewProjectDialog({
               label="Code"
               hint={`Short code used in task lists and tags — ${PROJECT_CODE_MIN} to ${PROJECT_CODE_MAX} characters`}
               error={fieldError(fieldErrors, "code") ?? codeError ?? undefined}
+              errorAnnouncement={
+                !fieldError(fieldErrors, "code") && codeError ? PROJECT_CODE_OUT_OF_RANGE_ANNOUNCEMENT : undefined
+              }
             >
               <Input
                 value={code}
@@ -558,13 +567,27 @@ export function NewProjectDialog({
                     <input
                       type="checkbox"
                       checked={disciplineIds.includes(discipline.id)}
-                      onChange={() =>
+                      onChange={() => {
+                        const unticking = disciplineIds.includes(discipline.id);
                         setDisciplineIds((current) =>
                           current.includes(discipline.id)
                             ? current.filter((id) => id !== discipline.id)
                             : [...current, discipline.id],
-                        )
-                      }
+                        );
+                        // A discipline taken off the project comes off every person's row too —
+                        // otherwise it stays chosen but hidden on step 3 and the server refuses
+                        // Create project. A contractor's row is left alone: their discipline is
+                        // their account's, and their row already says to tick it again.
+                        if (unticking) {
+                          setMembers((current) =>
+                            current.map((row) =>
+                              row.disciplineId === discipline.id && row.user?.role !== "EXTERNAL"
+                                ? { ...row, disciplineId: "" }
+                                : row,
+                            ),
+                          );
+                        }
+                      }}
                     />
                     <DisciplineDot colorHex={discipline.colorHex} code={discipline.code} />
                     <span className="text-[var(--brand-ink)]">{discipline.name}</span>

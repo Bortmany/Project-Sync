@@ -258,6 +258,16 @@ describe("A greyed-out 'Create main task' always says what is missing", () => {
     expect(screen.queryByText(/to continue\./)).toBeNull();
   });
 
+  it("a deadline before the start date is named too, and tied to the button", async () => {
+    const create = renderDialog();
+    fireEvent.change(screen.getByLabelText("Start date"), { target: { value: "2027-03-31" } });
+    fireEvent.change(screen.getByLabelText(/^Deadline/), { target: { value: "2027-01-01" } });
+    expect(create.disabled).toBe(true);
+    expect(reasonsFor(create)).toContain("Move the deadline to the start date or later to continue.");
+    fireEvent.change(screen.getByLabelText(/^Deadline/), { target: { value: "2027-03-31" } });
+    expect(reasonsFor(create)).not.toContain("Move the deadline");
+  });
+
   it("a project manager holding a discipline can assign the task to themselves and create it", async () => {
     actions.createMainTask.mockResolvedValue({ ok: true, data: { id: "mt-1" } });
     const create = renderDialog();
@@ -323,6 +333,21 @@ describe("New project's people step, when the creator is the only person", () =>
     expect(actions.createProject).toHaveBeenCalledTimes(1);
     expect(actions.createProject.mock.calls[0][0].members).toEqual([
       { userId: "u-1", projectRole: "PROJECT_MANAGER", disciplineId: "d-mech" },
+    ]);
+  });
+
+  it("unticking a discipline on step 2 takes it off every person's row, so Create project is not refused", async () => {
+    actions.createProject.mockResolvedValue({ ok: true, data: { id: "pr-9" } });
+    await goToPeopleStep();
+    await user.selectOptions(screen.getByLabelText("Discipline"), "d-mech");
+    await user.click(screen.getByRole("button", { name: "Back" }));
+    await user.click(screen.getByLabelText(/Mechanical/)); // unticked
+    await user.click(screen.getByLabelText(/Mechanical/)); // ticked again, so Next is open
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    expect((screen.getByLabelText("Discipline") as HTMLSelectElement).value).toBe("");
+    await user.click(screen.getByRole("button", { name: "Create project" }));
+    expect(actions.createProject.mock.calls[0][0].members).toEqual([
+      { userId: "u-1", projectRole: "PROJECT_MANAGER", disciplineId: null },
     ]);
   });
 

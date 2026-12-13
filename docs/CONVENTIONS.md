@@ -2757,8 +2757,12 @@ About the two seed steps:
   step, the Team tab's Members list and "Add a member" no longer grey out a project manager's
   Discipline box; leaving it empty is still valid everywhere. The server always allowed it. A project
   manager who holds a discipline appears in that discipline's people count and "Lead" list on the
-  Team tab, can be assigned its discipline tasks, and sees them in My tasks like anyone else; their
-  permissions are unchanged (`permissions.test.ts`, `pm-discipline.service.test.ts`).
+  Team tab, can be assigned its discipline tasks, and sees them in My tasks like anyone else. Like
+  anyone else in that discipline, they also see its department noticeboard and receive its
+  whole-department @-mentions on that project — always inside their own company only. Their
+  permissions are unchanged (`permissions.test.ts`, `pm-discipline.service.test.ts`). Unticking a
+  discipline on New project's step 2 clears it from every person's row on step 3 (a contractor's
+  row keeps their account's discipline and its own "tick it again" note).
 - **New main task is never a silent dead end.** With nobody in any discipline it says so as it
   opens, with an "Open the Team tab" button (the project page holds the selected tab — `Tabs` takes
   `activeId` — so the dialog can switch it). A greyed-out "Create main task" always lists what is
@@ -2767,5 +2771,7 @@ About the two seed steps:
 - **Project name and code limits live once, in `zod-schemas.ts`** (`PROJECT_NAME_MAX`,
   `PROJECT_CODE_MIN`/`MAX`, `projectNameTooLong()`, `projectCodeOutOfRange()`); New project and Edit
   project read them, so screen and server cannot drift. Name shows a live "37 / 200" counter
-  (`counter` on `Field`); nothing typed is cut off. Every other `shortText` box answers "Keep this
+  (`counter` on `Field`); nothing typed is cut off. Because that sentence carries the live length,
+  `Field`'s `errorAnnouncement` gives a screen reader a steady sentence once instead of re-reading
+  the line on every key; every other form's error still announces itself as before. Every other `shortText` box answers "Keep this
   to 200 characters or fewer." instead of the checking library's stock wording.

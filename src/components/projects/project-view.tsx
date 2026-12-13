@@ -36,6 +36,7 @@ import {
 } from "@/components/ui";
 import {
   PROJECT_NAME_MAX,
+  PROJECT_NAME_TOO_LONG_ANNOUNCEMENT,
   projectNameTooLong,
   type ProjectDTO,
   type ProjectStatusName,
@@ -137,6 +138,9 @@ export function EditProjectDialog({
           label="Name"
           counter={{ text: `${name.trim().length} / ${PROJECT_NAME_MAX}`, over: nameTooLong !== null }}
           error={fieldError(fieldErrors, "name") ?? nameTooLong ?? undefined}
+          errorAnnouncement={
+            !fieldError(fieldErrors, "name") && nameTooLong ? PROJECT_NAME_TOO_LONG_ANNOUNCEMENT : undefined
+          }
         >
           <Input
             value={name}

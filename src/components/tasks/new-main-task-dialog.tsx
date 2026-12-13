@@ -105,6 +105,7 @@ export function NewMainTaskDialog({
   const reasons = [
     title.trim() ? null : "Add a title to continue.",
     deadline ? null : "Set a deadline to create this task — every main task needs one.",
+    dateOrderError ? "Move the deadline to the start date or later to continue." : null,
     selected.length > 0 ? null : "Tick at least one discipline to continue.",
     selected.length > 0 && !everyoneAssigned
       ? "Add an assignee for each selected discipline to continue."
