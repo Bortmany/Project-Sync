@@ -161,6 +161,19 @@ export function NewProjectDialog({
   }, [focusStep]);
 
   function goToStep(next: number) {
+    // Leaving step 2: a discipline still unticked comes off every person's row — otherwise it stays
+    // chosen but hidden on step 3 and the server refuses Create project. Unticking and ticking it
+    // again on step 2 keeps everyone's pick. A contractor's row is left alone: their discipline is
+    // their account's, and their row already says to tick it again.
+    if (step === 2) {
+      setMembers((current) =>
+        current.map((row) =>
+          row.disciplineId && !disciplineIds.includes(row.disciplineId) && row.user?.role !== "EXTERNAL"
+            ? { ...row, disciplineId: "" }
+            : row,
+        ),
+      );
+    }
     setStep(next);
     setFocusStep(next);
   }
@@ -351,7 +364,9 @@ export function NewProjectDialog({
             .map((row) => ({
               userId: row.user?.id ?? "",
               projectRole: row.projectRole,
-              disciplineId: row.disciplineId || null,
+              // Never a discipline the project does not run (a backstop to the step-2 clearing above).
+              disciplineId:
+                row.disciplineId && disciplineIds.includes(row.disciplineId) ? row.disciplineId : null,
             })),
         }),
       {
@@ -567,27 +582,13 @@ export function NewProjectDialog({
                     <input
                       type="checkbox"
                       checked={disciplineIds.includes(discipline.id)}
-                      onChange={() => {
-                        const unticking = disciplineIds.includes(discipline.id);
+                      onChange={() =>
                         setDisciplineIds((current) =>
                           current.includes(discipline.id)
                             ? current.filter((id) => id !== discipline.id)
                             : [...current, discipline.id],
-                        );
-                        // A discipline taken off the project comes off every person's row too —
-                        // otherwise it stays chosen but hidden on step 3 and the server refuses
-                        // Create project. A contractor's row is left alone: their discipline is
-                        // their account's, and their row already says to tick it again.
-                        if (unticking) {
-                          setMembers((current) =>
-                            current.map((row) =>
-                              row.disciplineId === discipline.id && row.user?.role !== "EXTERNAL"
-                                ? { ...row, disciplineId: "" }
-                                : row,
-                            ),
-                          );
-                        }
-                      }}
+                        )
+                      }
                     />
                     <DisciplineDot colorHex={discipline.colorHex} code={discipline.code} />
                     <span className="text-[var(--brand-ink)]">{discipline.name}</span>

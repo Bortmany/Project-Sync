@@ -12,6 +12,7 @@ import {
   SHORT_TEXT_TOO_LONG,
   UpdateProjectInput,
   disciplineTaskTitleFor,
+  disciplineTaskTitleTooLong,
   mainTaskTitleTooLongFor,
   projectCodeOutOfRange,
   projectNameTooLong,
@@ -124,5 +125,15 @@ describe("a main task title with each discipline's name put in front", () => {
       });
       expect(server.success).toBe(mainTaskTitleTooLongFor(title, ["Mechanical"]) === null);
     }
+  });
+});
+
+describe("a discipline task title on its own (Add a discipline task)", () => {
+  it("fits at 200 characters and names the limit and length at 201", () => {
+    expect(disciplineTaskTitleTooLong("t".repeat(200))).toBeNull();
+    expect(disciplineTaskTitleTooLong(`  ${"t".repeat(200)}  `)).toBeNull();
+    expect(disciplineTaskTitleTooLong("t".repeat(201))).toBe(
+      "Discipline task titles can be up to 200 characters. This one is 201.",
+    );
   });
 });

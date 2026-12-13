@@ -128,16 +128,29 @@ export function UserPicker({
         aria-label={label ?? "Search people"}
         value={query}
         placeholder={placeholder}
-        onFocus={() => setOpen(true)}
+        // Focus alone opens the list only when something is already typed. A dialog that opens with
+        // the cursor here (Add a member) used to pop the list open at once, so the first Escape
+        // only closed that list and the dialog needed a second press. Typing, a click or tap on the
+        // box, or the down arrow shows the list.
+        onFocus={() => {
+          if (query !== "") setOpen(true);
+        }}
+        onClick={() => setOpen(true)}
         onChange={(event) => {
           setQuery(event.target.value);
           setOpen(true);
         }}
         onKeyDown={(event) => {
+          if (event.key === "ArrowDown" && !open) {
+            event.preventDefault();
+            setOpen(true);
+            return;
+          }
           if (event.key !== "Escape") return;
-          // Escape belongs to the search first: it closes the list and clears what was typed. Only
-          // an Escape with nothing left to close here goes on to close the dialog around it.
-          if (!open && query === "") return;
+          // While the list is open, the first Escape is the list's: it closes and clears what was
+          // typed (the usual search-box behaviour). With no list open, Escape goes straight on to
+          // the dialog around it, which closes in one press.
+          if (!open) return;
           event.preventDefault();
           event.stopPropagation();
           setOpen(false);

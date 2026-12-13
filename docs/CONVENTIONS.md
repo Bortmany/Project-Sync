@@ -2762,7 +2762,15 @@ About the two seed steps:
   whole-department @-mentions on that project — always inside their own company only. Their
   permissions are unchanged (`permissions.test.ts`, `pm-discipline.service.test.ts`). Unticking a
   discipline on New project's step 2 clears it from every person's row on step 3 (a contractor's
-  row keeps their account's discipline and its own "tick it again" note).
+  row keeps their account's discipline and its own "tick it again" note). The clearing happens
+  when the person LEAVES step 2, so unticking and ticking again there keeps everyone's pick, and
+  Create project never sends a discipline the project does not run.
+- **The people search (`UserPicker`) opens its list only on typing, a click or the down arrow** —
+  not merely on focus. "Add a member" opens with the cursor in it and no list, so one Escape
+  closes the dialog; with a list visibly open, the first Escape closes just the list.
+- **Add a discipline task's Title** (pre-filled "<Discipline> — <main task title>") gets the live
+  counter, "Discipline task titles can be up to 200 characters. This one is N.", a grey Add with
+  "Shorten the title to continue." and the steady announcement (`disciplineTaskTitleTooLong()`).
 - **New main task is never a silent dead end.** With nobody in any discipline it says so as it
   opens, with an "Open the Team tab" button (the project page holds the selected tab — `Tabs` takes
   `activeId` — so the dialog can switch it). A greyed-out "Create main task" always lists what is

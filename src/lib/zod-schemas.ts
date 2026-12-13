@@ -123,6 +123,16 @@ export function projectCodeOutOfRange(code: string): string | null {
   return `Project codes are ${PROJECT_CODE_MIN} to ${PROJECT_CODE_MAX} characters. This one is ${length}.`;
 }
 
+/** "Discipline task titles can be up to 200 characters. This one is 213." — or null when it fits. */
+export function disciplineTaskTitleTooLong(title: string): string | null {
+  const length = title.trim().length;
+  if (length <= SHORT_TEXT_MAX) return null;
+  return `Discipline task titles can be up to ${SHORT_TEXT_MAX} characters. This one is ${length}.`;
+}
+
+/** Said once to a screen reader when a discipline task title goes over the limit (no live length). */
+export const DISCIPLINE_TASK_TITLE_TOO_LONG_ANNOUNCEMENT = `Discipline task titles can be up to ${SHORT_TEXT_MAX} characters. Shorten this one.`;
+
 /** How New main task names each discipline task: "<Discipline> — <main task title>". */
 export function disciplineTaskTitleFor(disciplineName: string, mainTaskTitle: string): string {
   return `${disciplineName} — ${mainTaskTitle.trim()}`;

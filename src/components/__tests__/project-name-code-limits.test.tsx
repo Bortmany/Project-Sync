@@ -25,6 +25,7 @@ vi.mock("@/components/hooks/use-api", async (importOriginal) => ({
 }));
 
 vi.mock("@/components/actions", () => ({
+  createDisciplineTask: vi.fn(),
   createProject: vi.fn(),
   updateProject: vi.fn(),
   setExternalSignoffRequired: vi.fn(),
@@ -32,6 +33,8 @@ vi.mock("@/components/actions", () => ({
 
 import { NewProjectDialog } from "@/components/projects/new-project-dialog";
 import { EditProjectDialog } from "@/components/projects/project-view";
+import { AddDisciplineTaskDialog } from "@/components/tasks/main-task-view";
+import type { MainTaskDTO } from "@/lib/zod-schemas";
 import { ToastProvider } from "@/components/ui";
 import type { ProjectDTO } from "@/lib/zod-schemas";
 
@@ -201,5 +204,50 @@ describe("Edit project: the same counter and message for Name", () => {
     fireEvent.change(screen.getByLabelText("Start date"), { target: { value: "2027-03-31" } });
     fireEvent.change(screen.getByLabelText(/Deadline/), { target: { value: "2027-01-01" } });
     expect(screen.getByText("Deadline can't be before the start date.").getAttribute("role")).toBe("alert");
+  });
+});
+
+describe("Add a discipline task: an over-long pre-filled title is said at once", () => {
+  const DISCIPLINE = "Instrumentation and Control Systems"; // 35 + " — " = 38 in front
+  const TASK = {
+    id: "mt-1",
+    projectId: "pr-1",
+    title: "m".repeat(175), // so the pre-filled title is 213 characters
+    priority: "MEDIUM",
+    deadline: new Date("2027-03-31T00:00:00.000Z"),
+  } as unknown as MainTaskDTO;
+  const WITH_DISCIPLINE = {
+    id: "pr-1",
+    members: [],
+    disciplines: [{ id: "pd-1", disciplineId: "d-inst", name: DISCIPLINE, code: "INST", colorHex: "#1F6FEB" }],
+  } as unknown as ProjectDTO;
+
+  it("counter, message with the limit and length, grey Add with its reason, one steady announcement; trimming enables Add", async () => {
+    render(<AddDisciplineTaskDialog task={TASK} project={WITH_DISCIPLINE} open onClose={() => undefined} />, {
+      wrapper: Providers,
+    });
+    await user.selectOptions(screen.getByLabelText("Discipline"), "d-inst");
+    const title = screen.getByLabelText("Title") as HTMLInputElement;
+    // Nothing is cut off.
+    expect(title.value).toHaveLength(213);
+    const ids = (title.getAttribute("aria-describedby") ?? "").split(" ");
+    const counter = ids.map((id) => document.getElementById(id)).find((el) => el?.id.endsWith("-counter"));
+    expect(counter?.textContent).toBe("213 / 200");
+    expect(counter?.className).toContain("--status-blocked");
+    const sentence = screen.getByText("Discipline task titles can be up to 200 characters. This one is 213.");
+    expect(sentence.getAttribute("role")).toBeNull();
+    expect(screen.getAllByRole("alert").map((alert) => alert.textContent)).toEqual([
+      "Discipline task titles can be up to 200 characters. Shorten this one.",
+    ]);
+
+    const add = screen.getByRole("button", { name: "Add task" }) as HTMLButtonElement;
+    expect(add.disabled).toBe(true);
+    const reasonId = add.getAttribute("aria-describedby");
+    expect(reasonId && document.getElementById(reasonId)?.textContent).toBe("Shorten the title to continue.");
+
+    fireEvent.change(title, { target: { value: "t".repeat(200) } });
+    expect(screen.queryByText(/Discipline task titles can be up to/)).toBeNull();
+    expect(add.disabled).toBe(false);
+    expect(add.getAttribute("aria-describedby")).toBeNull();
   });
 });

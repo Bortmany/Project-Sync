@@ -499,13 +499,30 @@ describe("New project's people step, when the creator is the only person", () =>
     ]);
   });
 
-  it("unticking a discipline on step 2 takes it off every person's row, so Create project is not refused", async () => {
+  it("unticking and ticking a discipline again on step 2 keeps everyone's pick", async () => {
     actions.createProject.mockResolvedValue({ ok: true, data: { id: "pr-9" } });
     await goToPeopleStep();
     await user.selectOptions(screen.getByLabelText("Discipline"), "d-mech");
     await user.click(screen.getByRole("button", { name: "Back" }));
     await user.click(screen.getByLabelText(/Mechanical/)); // unticked
-    await user.click(screen.getByLabelText(/Mechanical/)); // ticked again, so Next is open
+    await user.click(screen.getByLabelText(/Mechanical/)); // ticked again before leaving step 2
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    expect((screen.getByLabelText("Discipline") as HTMLSelectElement).value).toBe("d-mech");
+    await user.click(screen.getByRole("button", { name: "Create project" }));
+    expect(actions.createProject.mock.calls[0][0].members).toEqual([
+      { userId: "u-1", projectRole: "PROJECT_MANAGER", disciplineId: "d-mech" },
+    ]);
+  });
+
+  it("leaving step 2 with a discipline unticked clears it from people's rows, so it is never sent hidden", async () => {
+    actions.createProject.mockResolvedValue({ ok: true, data: { id: "pr-9" } });
+    await goToPeopleStep();
+    await user.selectOptions(screen.getByLabelText("Discipline"), "d-mech");
+    await user.click(screen.getByRole("button", { name: "Back" }));
+    await user.click(screen.getByLabelText(/Mechanical/)); // unticked …
+    await user.click(screen.getByRole("button", { name: "Back" })); // … and step 2 left that way
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    await user.click(screen.getByLabelText(/Mechanical/)); // ticked again later
     await user.click(screen.getByRole("button", { name: "Next" }));
     expect((screen.getByLabelText("Discipline") as HTMLSelectElement).value).toBe("");
     await user.click(screen.getByRole("button", { name: "Create project" }));
@@ -521,6 +538,43 @@ describe("New project's people step, when the creator is the only person", () =>
     expect(actions.createProject.mock.calls[0][0].members).toEqual([
       { userId: "u-1", projectRole: "PROJECT_MANAGER", disciplineId: null },
     ]);
+  });
+});
+
+describe("Escape closes 'Add a member' in one press unless a suggestion list is open", () => {
+  it("opens with the cursor in the search and no list showing; one Escape closes the dialog", async () => {
+    render(<ProjectTeamTab project={state.project as ProjectDTO} canManage />, { wrapper: Providers });
+    const opener = screen.getByRole("button", { name: "+ Add member" });
+    await user.click(opener);
+    const search = screen.getByLabelText("Person");
+    expect(document.activeElement).toBe(search);
+    expect(screen.queryByText("No one matches that search.")).toBeNull(); // no list open
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it("with a list open, the first Escape closes just the list and the next closes the dialog", async () => {
+    render(<ProjectTeamTab project={state.project as ProjectDTO} canManage />, { wrapper: Providers });
+    await user.click(screen.getByRole("button", { name: "+ Add member" }));
+    await user.keyboard("Sal");
+    expect(screen.getByText("No one matches that search.")).toBeTruthy(); // the list is open
+    await user.keyboard("{Escape}");
+    expect(screen.getByRole("dialog", { name: "Add a member" })).toBeTruthy();
+    expect(screen.queryByText("No one matches that search.")).toBeNull();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("a click or the down arrow still shows the list", async () => {
+    render(<ProjectTeamTab project={state.project as ProjectDTO} canManage />, { wrapper: Providers });
+    await user.click(screen.getByRole("button", { name: "+ Add member" }));
+    await user.keyboard("{ArrowDown}");
+    expect(screen.getByText("No one matches that search.")).toBeTruthy();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByText("No one matches that search.")).toBeNull();
+    await user.click(screen.getByLabelText("Person"));
+    expect(screen.getByText("No one matches that search.")).toBeTruthy();
   });
 });
 
