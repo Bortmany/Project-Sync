@@ -2750,3 +2750,22 @@ About the two seed steps:
   `cardsBelow="lg"` (give both the same value); the project Documents tab uses it for its
   seven-column table. `DesktopTable` is `relative`, so a visually hidden file input inside it can no
   longer escape the sideways scroll and widen the whole page.
+
+### Small fixes after the overnight test (December 2026)
+
+- **A project manager may also hold a discipline — optional, never required.** The wizard's people
+  step, the Team tab's Members list and "Add a member" no longer grey out a project manager's
+  Discipline box; leaving it empty is still valid everywhere. The server always allowed it. A project
+  manager who holds a discipline appears in that discipline's people count and "Lead" list on the
+  Team tab, can be assigned its discipline tasks, and sees them in My tasks like anyone else; their
+  permissions are unchanged (`permissions.test.ts`, `pm-discipline.service.test.ts`).
+- **New main task is never a silent dead end.** With nobody in any discipline it says so as it
+  opens, with an "Open the Team tab" button (the project page holds the selected tab — `Tabs` takes
+  `activeId` — so the dialog can switch it). A greyed-out "Create main task" always lists what is
+  missing beside it, tied to the button with `aria-describedby`. New project's people step says a
+  creator alone can carry on, and how to make main tasks possible.
+- **Project name and code limits live once, in `zod-schemas.ts`** (`PROJECT_NAME_MAX`,
+  `PROJECT_CODE_MIN`/`MAX`, `projectNameTooLong()`, `projectCodeOutOfRange()`); New project and Edit
+  project read them, so screen and server cannot drift. Name shows a live "37 / 200" counter
+  (`counter` on `Field`); nothing typed is cut off. Every other `shortText` box answers "Keep this
+  to 200 characters or fewer." instead of the checking library's stock wording.

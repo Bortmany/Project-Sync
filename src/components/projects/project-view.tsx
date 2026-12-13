@@ -34,7 +34,12 @@ import {
   Tabs,
   Textarea,
 } from "@/components/ui";
-import type { ProjectDTO, ProjectStatusName } from "@/lib/zod-schemas";
+import {
+  PROJECT_NAME_MAX,
+  projectNameTooLong,
+  type ProjectDTO,
+  type ProjectStatusName,
+} from "@/lib/zod-schemas";
 
 export function EditProjectDialog({
   project,
@@ -71,6 +76,9 @@ export function EditProjectDialog({
     startDate && targetDate && targetDate < startDate
       ? "Deadline can't be before the start date."
       : undefined;
+  // The server's own limit (src/lib/zod-schemas.ts), said as the person types rather than refused
+  // after Save.
+  const nameTooLong = projectNameTooLong(name);
 
   return (
     <Modal
@@ -84,7 +92,7 @@ export function EditProjectDialog({
           </Button>
           <Button
             loading={pending}
-            disabled={!name.trim() || Boolean(dateOrderError)}
+            disabled={!name.trim() || Boolean(dateOrderError) || nameTooLong !== null}
             onClick={() =>
               run(
                 async () => {
@@ -125,7 +133,11 @@ export function EditProjectDialog({
     >
       <div className="space-y-3">
         {error ? <ErrorBanner message="Couldn't save these changes. Try again." /> : null}
-        <Field label="Name" error={fieldError(fieldErrors, "name")}>
+        <Field
+          label="Name"
+          counter={{ text: `${name.trim().length} / ${PROJECT_NAME_MAX}`, over: nameTooLong !== null }}
+          error={fieldError(fieldErrors, "name") ?? nameTooLong ?? undefined}
+        >
           <Input
             value={name}
             onChange={(event) => {
@@ -205,6 +217,8 @@ export function ProjectView({
   const me = useMe();
   const project = useProject(projectId);
   const [editOpen, setEditOpen] = useState(false);
+  // Which tab is showing, held here so "Open the Team tab" in New main task can switch to Team.
+  const [tab, setTab] = useState("tasks");
 
   if (project.isError) {
     return (
@@ -297,11 +311,19 @@ export function ProjectView({
       ) : null}
 
       <Tabs
+        activeId={tab}
+        onChange={setTab}
         items={[
           {
             id: "tasks",
             label: external ? "Your tasks" : "Tasks",
-            content: <ProjectTasksTab project={data} canManage={canManage} />,
+            content: (
+              <ProjectTasksTab
+                project={data}
+                canManage={canManage}
+                onOpenTeam={external ? undefined : () => setTab("team")}
+              />
+            ),
           },
           {
             id: "gantt",

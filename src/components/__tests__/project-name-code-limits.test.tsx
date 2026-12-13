@@ -1,0 +1,173 @@
+// @vitest-environment jsdom
+//
+// A long project name used to pass all three steps of New project and fail at the very end, sending
+// the person back to step 1 with only "Invalid input" under Name (13 Dec 2026 overnight test). The
+// code had the same hole: the server wants 2 to 20 characters, step 1 accepted anything.
+//
+// These render the REAL New project and Edit project dialogs and check the live counter, both
+// messages, and the greyed-out Next with its reason — and that nothing typed is cut off.
+
+import { useState, type ReactNode } from "react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import userEvent, { type UserEvent } from "@testing-library/user-event";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useRouter: () => ({ replace: () => undefined, refresh: () => undefined, push: () => undefined }),
+}));
+
+vi.mock("@/components/hooks/use-api", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useDisciplines: () => ({ data: [], isPending: false, isError: false, refetch: () => undefined }),
+  useUsers: () => ({ data: [], isPending: false, isError: false, refetch: () => undefined }),
+}));
+
+vi.mock("@/components/actions", () => ({
+  createProject: vi.fn(),
+  updateProject: vi.fn(),
+  setExternalSignoffRequired: vi.fn(),
+}));
+
+import { NewProjectDialog } from "@/components/projects/new-project-dialog";
+import { EditProjectDialog } from "@/components/projects/project-view";
+import { ToastProvider } from "@/components/ui";
+import type { ProjectDTO } from "@/lib/zod-schemas";
+
+function Providers({ children }: { children: ReactNode }) {
+  const [client] = useState(() => new QueryClient({ defaultOptions: { queries: { retry: false } } }));
+  return (
+    <QueryClientProvider client={client}>
+      <ToastProvider>{children}</ToastProvider>
+    </QueryClientProvider>
+  );
+}
+
+let user: UserEvent;
+beforeEach(() => {
+  user = userEvent.setup();
+});
+afterEach(() => cleanup());
+
+/** The name and the counter that sits beside its label ("37 / 200"). */
+function nameBox() {
+  const box = screen.getByLabelText("Name") as HTMLInputElement;
+  const ids = (box.getAttribute("aria-describedby") ?? "").split(" ");
+  const counter = ids.map((id) => document.getElementById(id)).find((el) => el?.id.endsWith("-counter"));
+  return { box, counter: counter as HTMLElement };
+}
+
+async function pasteInto(box: HTMLInputElement, text: string) {
+  await user.click(box);
+  await user.paste(text);
+}
+
+function next() {
+  return screen.getByRole("button", { name: "Next" }) as HTMLButtonElement;
+}
+
+function nextReason(): string {
+  const id = next().getAttribute("aria-describedby");
+  return id ? (document.getElementById(id)?.textContent ?? "") : "";
+}
+
+describe("New project step 1: the name", () => {
+  beforeEach(async () => {
+    render(<NewProjectDialog open onClose={() => undefined} me={undefined} />, { wrapper: Providers });
+    await pasteInto(screen.getByLabelText(/Code/) as HTMLInputElement, "PL-1");
+    fireEvent.change(screen.getByLabelText("Start date"), { target: { value: "2026-12-01" } });
+    fireEvent.change(screen.getByLabelText(/Deadline/), { target: { value: "2027-06-30" } });
+  });
+
+  it("counts as you type, beside the label", async () => {
+    const { box, counter } = nameBox();
+    expect(counter.textContent).toBe("0 / 200");
+    await pasteInto(box, "Pipeline tie-in");
+    expect(counter.textContent).toBe("15 / 200");
+    expect(counter.className).not.toContain("--status-blocked");
+  });
+
+  it("a pasted 250-character name: red counter, a message naming the limit and the length, grey Next with its reason", async () => {
+    const { box, counter } = nameBox();
+    await pasteInto(box, "x".repeat(250));
+    // Nothing is cut off: the whole paste stays so the person can trim it themselves.
+    expect(box.value).toHaveLength(250);
+    expect(counter.textContent).toBe("250 / 200");
+    expect(counter.className).toContain("--status-blocked");
+    expect(screen.getByText("Project names can be up to 200 characters. This one is 250.")).toBeTruthy();
+    expect(box.getAttribute("aria-invalid")).toBe("true");
+    expect(next().disabled).toBe(true);
+    expect(nextReason()).toBe("Shorten the name to continue.");
+    expect(screen.queryByText("Invalid input")).toBeNull();
+
+    // Trimmed to exactly 200, Next works.
+    fireEvent.change(box, { target: { value: "x".repeat(200) } });
+    expect(counter.textContent).toBe("200 / 200");
+    expect(counter.className).not.toContain("--status-blocked");
+    expect(screen.queryByText(/Project names can be up to/)).toBeNull();
+    expect(next().disabled).toBe(false);
+  });
+});
+
+describe("New project step 1: the code", () => {
+  beforeEach(async () => {
+    render(<NewProjectDialog open onClose={() => undefined} me={undefined} />, { wrapper: Providers });
+    await pasteInto(screen.getByLabelText("Name") as HTMLInputElement, "Pipeline");
+    fireEvent.change(screen.getByLabelText("Start date"), { target: { value: "2026-12-01" } });
+    fireEvent.change(screen.getByLabelText(/Deadline/), { target: { value: "2027-06-30" } });
+  });
+
+  it("its hint says 2 to 20 characters", () => {
+    expect(screen.getByText("Short code used in task lists and tags — 2 to 20 characters")).toBeTruthy();
+  });
+
+  it("a one-character code is stopped, with the 2-to-20 message once the box is left", async () => {
+    const code = screen.getByLabelText(/Code/) as HTMLInputElement;
+    await pasteInto(code, "a");
+    expect(code.value).toBe("A");
+    expect(next().disabled).toBe(true);
+    expect(nextReason()).toBe("Make the code 2 to 20 characters to continue.");
+    await user.tab();
+    expect(screen.getByText("Project codes are 2 to 20 characters. This one is 1.")).toBeTruthy();
+    expect(screen.queryByText("Invalid input")).toBeNull();
+  });
+
+  it("a 30-character code is stopped at once, and a 20-character one goes through", async () => {
+    const code = screen.getByLabelText(/Code/) as HTMLInputElement;
+    await pasteInto(code, "A".repeat(30));
+    expect(code.value).toHaveLength(30);
+    expect(screen.getByText("Project codes are 2 to 20 characters. This one is 30.")).toBeTruthy();
+    expect(next().disabled).toBe(true);
+    expect(nextReason()).toBe("Make the code 2 to 20 characters to continue.");
+
+    fireEvent.change(code, { target: { value: "A".repeat(20) } });
+    expect(screen.queryByText(/Project codes are 2 to 20/)).toBeNull();
+    expect(next().disabled).toBe(false);
+  });
+});
+
+describe("Edit project: the same counter and message for Name", () => {
+  const PROJECT = {
+    id: "pr-1",
+    name: "Train 5 expansion",
+    code: "LNG-T5",
+    description: "",
+    status: "ACTIVE",
+    startDate: null,
+    targetDate: null,
+    externalSignoffRequired: true,
+  } as unknown as ProjectDTO;
+
+  it("counts, turns red past 200, says the limit, and greys Save", async () => {
+    render(<EditProjectDialog project={PROJECT} open onClose={() => undefined} />, { wrapper: Providers });
+    const { box, counter } = nameBox();
+    expect(counter.textContent).toBe("17 / 200");
+    fireEvent.change(box, { target: { value: "y".repeat(213) } });
+    expect(counter.textContent).toBe("213 / 200");
+    expect(counter.className).toContain("--status-blocked");
+    expect(screen.getByText("Project names can be up to 200 characters. This one is 213.")).toBeTruthy();
+    expect((screen.getByRole("button", { name: "Save changes" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.queryByText("Invalid input")).toBeNull();
+  });
+});

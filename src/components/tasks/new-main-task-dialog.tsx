@@ -3,7 +3,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { createMainTask } from "@/components/actions";
@@ -21,6 +21,7 @@ import {
   Modal,
   Select,
   Textarea,
+  type FocusAfterClose,
 } from "@/components/ui";
 import type { PriorityName, ProjectDTO } from "@/lib/zod-schemas";
 
@@ -47,10 +48,13 @@ export function NewMainTaskDialog({
   open,
   onClose,
   project,
+  onOpenTeam,
 }: {
   open: boolean;
   onClose: () => void;
   project: ProjectDTO;
+  /** Switches the project page to its Team tab. Without it the note has no button. */
+  onOpenTeam?: () => void;
 }) {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -88,6 +92,28 @@ export function NewMainTaskDialog({
   function membersFor(disciplineId: string) {
     return project.members.filter((member) => member.disciplineId === disciplineId);
   }
+
+  // Only a discipline with somebody in it can be ticked, so with nobody in any discipline this
+  // dialog is a dead end. It says so the moment it opens, before anything is typed.
+  const nobodyInADiscipline = project.disciplines.every(
+    (discipline) => membersFor(discipline.disciplineId).length === 0,
+  );
+
+  // Why a greyed-out "Create main task" is greyed out, always said beside it and tied to it for a
+  // screen reader — the pattern New project's Next and Create project use.
+  const reasonId = useId();
+  const reasons = [
+    title.trim() ? null : "Add a title to continue.",
+    deadline ? null : "Set a deadline to create this task — every main task needs one.",
+    selected.length > 0 ? null : "Tick at least one discipline to continue.",
+    selected.length > 0 && !everyoneAssigned
+      ? "Add an assignee for each selected discipline to continue."
+      : null,
+  ].filter((item): item is string => item !== null);
+
+  // "Open the Team tab" closes the dialog, which takes its opener (the New main task button) off
+  // the page with the Tasks tab, so focus goes to the Team tab itself once the dialog has gone.
+  const afterClose = useRef<FocusAfterClose | null>(null);
 
   function toggleDiscipline(disciplineId: string) {
     setRows((current) => {
@@ -176,25 +202,36 @@ export function NewMainTaskDialog({
     onClose();
   }
 
+  // Anything typed is cleared exactly as Cancel clears it, then the page switches to Team.
+  function openTeamTab() {
+    afterClose.current = () =>
+      document.querySelector<HTMLElement>('[role="tab"][data-tab-id="team"]');
+    cancel();
+    onOpenTeam?.();
+  }
+
   return (
     <Modal
       open={open}
       onClose={cancel}
       size="lg"
       title={`New main task — ${project.name}`}
+      focusAfterCloseRef={afterClose}
       footer={
         <div className="flex flex-col items-end gap-1">
-          <Button onClick={submit} loading={pending} disabled={!canSubmit}>
+          <Button
+            onClick={submit}
+            loading={pending}
+            disabled={!canSubmit}
+            aria-describedby={!canSubmit && reasons.length > 0 ? reasonId : undefined}
+          >
             {pending ? "Creating…" : "Create main task"}
           </Button>
-          {!deadline ? (
-            <span className="text-xs text-[var(--brand-gray)]">
-              Set a deadline to create this task — every main task needs one.
-            </span>
-          ) : null}
-          {selected.length > 0 && !everyoneAssigned ? (
-            <span className="text-xs text-[var(--brand-gray)]">
-              Add an assignee for each selected discipline to continue.
+          {reasons.length > 0 ? (
+            <span id={reasonId} className="flex flex-col items-end gap-1 text-right text-xs text-[var(--brand-gray)]">
+              {reasons.map((reason) => (
+                <span key={reason}>{reason}</span>
+              ))}
             </span>
           ) : null}
         </div>
@@ -202,6 +239,20 @@ export function NewMainTaskDialog({
     >
       <div className="space-y-5">
         {error ? <ErrorBanner message="Couldn't create this task. Try again." /> : null}
+
+        {nobodyInADiscipline ? (
+          <div className="space-y-2 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--page-bg)] p-3">
+            <p className="text-sm text-[var(--brand-ink)]">
+              Nobody is in a discipline on this project yet, so a main task can&apos;t be created.
+              Add people in the Team tab first.
+            </p>
+            {onOpenTeam ? (
+              <Button variant="secondary" onClick={openTeamTab}>
+                Open the Team tab
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
 
         <section className="space-y-3">
           <h3 className="text-xs font-semibold uppercase tracking-wide text-[var(--brand-gray)]">

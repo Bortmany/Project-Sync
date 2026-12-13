@@ -53,9 +53,12 @@ function sortTasks(tasks: MainTaskListItemDTO[], sort: SortKey): MainTaskListIte
 export function ProjectTasksTab({
   project,
   canManage,
+  onOpenTeam,
 }: {
   project: ProjectDTO;
   canManage: boolean;
+  /** Switches the project page to its Team tab (New main task's "Open the Team tab"). */
+  onOpenTeam?: () => void;
 }) {
   const [active, setActive] = useState<ActiveFilters>({});
   const [sort, setSort] = useState<SortKey>("deadline");
@@ -346,6 +349,7 @@ export function ProjectTasksTab({
           open={dialogOpen}
           onClose={() => setDialogOpen(false)}
           project={project}
+          onOpenTeam={onOpenTeam}
         />
       ) : null}
     </div>

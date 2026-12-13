@@ -338,7 +338,9 @@ export function ProjectTeamTab({
                       aria-label={`Discipline for ${member.userName}`}
                       className="w-full min-w-44 sm:w-56"
                       value={member.disciplineId ?? ""}
-                      disabled={pending || member.projectRole === "PROJECT_MANAGER"}
+                      // A project manager may also hold a discipline if they do the work too —
+                      // optional: "—" keeps them a manager with no discipline, as before.
+                      disabled={pending}
                       onChange={(event) =>
                         run(
                           () =>
@@ -458,7 +460,8 @@ export function ProjectTeamTab({
                     projectId: project.id,
                     userId: picked?.id ?? "",
                     projectRole: pickedRole,
-                    disciplineId: pickedRole === "PROJECT_MANAGER" ? null : newDiscipline || null,
+                    // Optional for a project manager, required for everyone else (the button above).
+                    disciplineId: newDiscipline || null,
                   }),
                 {
                   success: `${picked?.name ?? "Member"} added to this project.`,
@@ -511,7 +514,7 @@ export function ProjectTeamTab({
           <Select
             aria-label="Discipline"
             value={newDiscipline}
-            disabled={pickedIsContractor || pickedRole === "PROJECT_MANAGER"}
+            disabled={pickedIsContractor}
             onChange={(event) => setNewDiscipline(event.target.value)}
           >
             <option value="">Discipline…</option>

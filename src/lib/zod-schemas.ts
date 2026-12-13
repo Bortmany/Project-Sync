@@ -84,7 +84,59 @@ export type NotificationTypeName = z.infer<typeof NotificationTypeSchema>;
 const id = z.string().min(1).max(40);
 const dateIn = z.coerce.date();
 const dateOut = z.coerce.date();
-const shortText = z.string().trim().min(1).max(200);
+
+/** The cap on every short text box in the app (names, titles), counted after trimming spaces. */
+export const SHORT_TEXT_MAX = 200;
+/**
+ * What any short text box says when it is too long. Without it the checking library's stock
+ * wording ("Invalid input" or "Too big: expected string…") reached the screen and never said the limit.
+ */
+export const SHORT_TEXT_TOO_LONG = "Keep this to 200 characters or fewer.";
+const shortText = z.string().trim().min(1).max(SHORT_TEXT_MAX, SHORT_TEXT_TOO_LONG);
+
+/**
+ * A project's name and code limits. New project and Edit project read these very numbers and
+ * sentences, so the screen and the server cannot drift apart.
+ */
+export const PROJECT_NAME_MAX = SHORT_TEXT_MAX;
+export const PROJECT_CODE_MIN = 2;
+export const PROJECT_CODE_MAX = 20;
+
+/** "Project names can be up to 200 characters. This one is 213." — or null when the name fits. */
+export function projectNameTooLong(name: string): string | null {
+  const length = name.trim().length;
+  if (length <= PROJECT_NAME_MAX) return null;
+  return `Project names can be up to ${PROJECT_NAME_MAX} characters. This one is ${length}.`;
+}
+
+/** "Project codes are 2 to 20 characters. This one is 1." — or null when the code is empty or fits. */
+export function projectCodeOutOfRange(code: string): string | null {
+  const length = code.trim().length;
+  if (length === 0 || (length >= PROJECT_CODE_MIN && length <= PROJECT_CODE_MAX)) return null;
+  return `Project codes are ${PROJECT_CODE_MIN} to ${PROJECT_CODE_MAX} characters. This one is ${length}.`;
+}
+
+const projectName = z
+  .string()
+  .trim()
+  .min(1, "Give the project a name.")
+  .max(PROJECT_NAME_MAX, {
+    error: (issue) =>
+      projectNameTooLong(typeof issue.input === "string" ? issue.input : "") ??
+      `Project names can be up to ${PROJECT_NAME_MAX} characters.`,
+  });
+
+const projectCode = z
+  .string()
+  .trim()
+  .superRefine((value, ctx) => {
+    const problem =
+      value.length === 0
+        ? `Give the project a code of ${PROJECT_CODE_MIN} to ${PROJECT_CODE_MAX} characters.`
+        : projectCodeOutOfRange(value);
+    if (problem) ctx.addIssue({ code: "custom", message: problem });
+  })
+  .toUpperCase();
 const longText = z.string().trim().max(10_000);
 
 /* ------------------------------------------------------------------ */
@@ -350,8 +402,8 @@ export const ProjectListItemDTO = z.object({
 export type ProjectListItemDTO = z.infer<typeof ProjectListItemDTO>;
 
 export const CreateProjectInput = z.object({
-  name: shortText,
-  code: z.string().trim().min(2).max(20).toUpperCase(),
+  name: projectName,
+  code: projectCode,
   description: longText,
   startDate: dateIn.nullable().optional(),
   targetDate: dateIn.nullable().optional(),
@@ -371,7 +423,7 @@ export type CreateProjectInput = z.infer<typeof CreateProjectInput>;
 
 export const UpdateProjectInput = z.object({
   id: id,
-  name: shortText.optional(),
+  name: projectName.optional(),
   description: longText.optional(),
   status: ProjectStatusSchema.optional(),
   startDate: dateIn.nullable().optional(),

@@ -55,7 +55,17 @@ export function Button({
 const FIELD_CLASS =
   "min-h-11 w-full rounded-[var(--radius)] border border-[var(--border)] bg-white px-3 py-2 text-sm text-[var(--brand-text)] placeholder:text-[var(--brand-gray)] focus:border-[var(--brand-primary)] focus:outline-none disabled:bg-[var(--page-bg)]";
 
-type FieldWrapProps = { label?: string; hint?: string; error?: string; children: ReactNode };
+type FieldWrapProps = {
+  label?: string;
+  hint?: string;
+  error?: string;
+  /**
+   * A short live counter shown at the right of the label line ("37 / 200"), red when `over`. It sits
+   * outside the label, so the box's name stays just the label, and the box is told about it.
+   */
+  counter?: { text: string; over: boolean };
+  children: ReactNode;
+};
 
 /**
  * A labelled box with its help line or its error underneath. The box itself is told about the line
@@ -63,15 +73,18 @@ type FieldWrapProps = { label?: string; hint?: string; error?: string; children:
  * it appears (role="alert"), so a screen reader hears a refusal that is shown only under the field.
  * The line sits outside the label, so it is not read a second time as part of the box's name.
  */
-export function Field({ label, hint, error, children }: FieldWrapProps) {
+export function Field({ label, hint, error, counter, children }: FieldWrapProps) {
   const id = useId();
   const messageId = error || hint ? `${id}-message` : undefined;
+  const counterId = counter ? `${id}-counter` : undefined;
   const only = Children.count(children) === 1 && isValidElement(children) ? children : null;
   const box = only
     ? (() => {
         const element = only as ReactElement<Record<string, unknown>>;
         const own = element.props["aria-describedby"];
-        const describedBy = [typeof own === "string" ? own : null, messageId].filter(Boolean).join(" ");
+        const describedBy = [typeof own === "string" ? own : null, messageId, counterId]
+          .filter(Boolean)
+          .join(" ");
         return cloneElement(element, {
           ...(describedBy ? { "aria-describedby": describedBy } : {}),
           ...(error ? { "aria-invalid": true } : {}),
@@ -79,11 +92,25 @@ export function Field({ label, hint, error, children }: FieldWrapProps) {
       })()
     : children;
   return (
-    <div className="block space-y-1">
+    <div className={`block space-y-1 ${counter ? "relative" : ""}`}>
       <label className="block space-y-1">
-        {label ? <span className="block text-sm font-semibold text-[var(--brand-ink)]">{label}</span> : null}
+        {label ? (
+          <span className={`block text-sm font-semibold text-[var(--brand-ink)] ${counter ? "pr-24" : ""}`}>
+            {label}
+          </span>
+        ) : null}
         {box}
       </label>
+      {counter ? (
+        <span
+          id={counterId}
+          className={`absolute top-0 right-0 text-xs leading-5 tabular-nums ${
+            counter.over ? "font-semibold text-[var(--status-blocked)]" : "text-[var(--brand-gray)]"
+          }`}
+        >
+          {counter.text}
+        </span>
+      ) : null}
       {error ? (
         <span id={messageId} role="alert" className="block text-xs text-[var(--status-blocked)]">
           {error}
