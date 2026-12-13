@@ -284,6 +284,94 @@ describe("A greyed-out 'Create main task' always says what is missing", () => {
   });
 });
 
+describe("A main task title that is too long once a discipline name is put in front", () => {
+  // 35 characters, so each discipline task "<name> — <title>" leaves 200 - 38 = 162 for the title.
+  const LONG = "Instrumentation and Control Systems";
+  function longDisciplineProject() {
+    return {
+      ...soloProject("d-inst"),
+      members: [{ ...member("PROJECT_MANAGER", "d-inst"), disciplineCode: "INST" }],
+      disciplines: [{ ...MECH, id: "pd-2", disciplineId: "d-inst", name: LONG, code: "INST" }],
+    } as unknown as ProjectDTO;
+  }
+
+  async function fillAllButTitle() {
+    fireEvent.change(screen.getByLabelText(/^Deadline/), { target: { value: "2027-03-31" } });
+    await user.click(screen.getByRole("checkbox", { name: new RegExp(LONG) }));
+    await user.selectOptions(screen.getByLabelText("Assignee"), "u-1");
+  }
+
+  function reasonsFor(button: HTMLElement): string {
+    return (button.getAttribute("aria-describedby") ?? "")
+      .split(" ")
+      .filter(Boolean)
+      .map((id) => document.getElementById(id)?.textContent ?? "")
+      .join(" ");
+  }
+
+  it("says how long the title can be, greys Create with a reason, and trimming it enables Create", async () => {
+    actions.createMainTask.mockResolvedValue({ ok: true, data: { id: "mt-1" } });
+    render(
+      <NewMainTaskDialog open onClose={() => undefined} onOpenTeam={() => undefined} project={longDisciplineProject()} />,
+      { wrapper: Providers },
+    );
+    await fillAllButTitle();
+    const title = screen.getByLabelText("Title") as HTMLInputElement;
+    await user.click(title);
+    await user.paste("t".repeat(190));
+    // Nothing is cut off.
+    expect(title.value).toHaveLength(190);
+
+    const sentence = `With "${LONG}" added in front, this title can be up to 162 characters. This one is 190.`;
+    expect(screen.getByText(sentence)).toBeTruthy();
+    expect(title.getAttribute("aria-invalid")).toBe("true");
+    const create = screen.getByRole("button", { name: "Create main task" }) as HTMLButtonElement;
+    expect(create.disabled).toBe(true);
+    expect(reasonsFor(create)).toContain("Shorten the title to continue.");
+
+    // A screen reader hears one steady sentence, not the counting line after every key.
+    const steady = [`With "${LONG}" added in front, this title is too long. Shorten it.`];
+    expect(screen.getByText(sentence).getAttribute("role")).toBeNull();
+    expect(screen.getAllByRole("alert").map((alert) => alert.textContent)).toEqual(steady);
+    await user.keyboard("u");
+    expect(screen.getByText(/This one is 191\./)).toBeTruthy();
+    expect(screen.getAllByRole("alert").map((alert) => alert.textContent)).toEqual(steady);
+
+    // Trimmed to exactly 162, the combined title is 200 and Create works.
+    fireEvent.change(title, { target: { value: "t".repeat(162) } });
+    expect(screen.queryByText(/added in front/)).toBeNull();
+    expect(create.disabled).toBe(false);
+    await user.click(create);
+    expect(actions.createMainTask.mock.calls[0][0].disciplineTasks[0].title).toHaveLength(200);
+  });
+
+  it("if the server still refuses a discipline task's title, the plain sentence shows under Title, not the generic failure", async () => {
+    actions.createMainTask.mockResolvedValue({
+      ok: false,
+      error: "Please check the highlighted fields.",
+      fieldErrors: { "disciplineTasks.0.title": ["Keep this to 200 characters or fewer."] },
+    });
+    render(
+      <NewMainTaskDialog open onClose={() => undefined} onOpenTeam={() => undefined} project={longDisciplineProject()} />,
+      { wrapper: Providers },
+    );
+    await fillAllButTitle();
+    await user.click(screen.getByLabelText("Title"));
+    await user.keyboard("Pump skid");
+    await user.click(screen.getByRole("button", { name: "Create main task" }));
+    expect(
+      await screen.findByText(
+        "With a discipline name added in front, this title is too long. Shorten the title to continue.",
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByText("Couldn't create this task. Try again.")).toBeNull();
+    expect(screen.getByLabelText("Title").getAttribute("aria-invalid")).toBe("true");
+    // Changing the title takes the refusal away.
+    await user.keyboard("s");
+    expect(screen.queryByText(/With a discipline name added in front/)).toBeNull();
+  });
+});
+
 describe("New project's people step, when the creator is the only person", () => {
   function NewProjectPage() {
     const [open, setOpen] = useState(false);

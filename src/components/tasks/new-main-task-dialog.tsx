@@ -23,7 +23,17 @@ import {
   Textarea,
   type FocusAfterClose,
 } from "@/components/ui";
-import type { PriorityName, ProjectDTO } from "@/lib/zod-schemas";
+import {
+  disciplineTaskTitleFor,
+  mainTaskTitleTooLongFor,
+  type PriorityName,
+  type ProjectDTO,
+} from "@/lib/zod-schemas";
+
+/** Said under Title when the server refuses a discipline task's combined title the screen let through. */
+const COMBINED_TITLE_REFUSED =
+  "With a discipline name added in front, this title is too long. Shorten the title to continue.";
+const COMBINED_TITLE_KEY = /^disciplineTasks\.\d+\.title$/;
 
 type RequiredDocRow = { key: string; name: string; isMandatory: boolean };
 type DisciplineRow = {
@@ -74,6 +84,9 @@ export function NewMainTaskDialog({
   const [deadline, setDeadline] = useState("");
   const [ownerId, setOwnerId] = useState("");
   const [rows, setRows] = useState<Record<string, DisciplineRow>>({});
+  // The server refused a discipline task's title (the discipline name plus this title) although
+  // the screen's own check passed — a discipline renamed meanwhile. Said under Title, plainly.
+  const [combinedRefused, setCombinedRefused] = useState(false);
 
   const dateOrderError =
     startDate && deadline && deadline < startDate
@@ -86,8 +99,21 @@ export function NewMainTaskDialog({
 
   const selected = Object.entries(rows);
   const everyoneAssigned = selected.every(([, row]) => row.assigneeId.length > 0);
+  // Each discipline task is titled "<Discipline> — <title>" and must fit the same 200-character cap
+  // as any short text, so a title that fits on its own can still be too long once a ticked
+  // discipline's name is put in front. Checked here, as the person types; nothing is cut off.
+  const tickedNames = selected.map(
+    ([disciplineId]) =>
+      project.disciplines.find((item) => item.disciplineId === disciplineId)?.name ?? "Discipline",
+  );
+  const combinedTooLong = mainTaskTitleTooLongFor(title, tickedNames);
   const canSubmit =
-    Boolean(title.trim()) && Boolean(deadline) && !dateOrderError && selected.length > 0 && everyoneAssigned;
+    Boolean(title.trim()) &&
+    Boolean(deadline) &&
+    !dateOrderError &&
+    selected.length > 0 &&
+    everyoneAssigned &&
+    !combinedTooLong;
 
   function membersFor(disciplineId: string) {
     return project.members.filter((member) => member.disciplineId === disciplineId);
@@ -104,6 +130,7 @@ export function NewMainTaskDialog({
   const reasonId = useId();
   const reasons = [
     title.trim() ? null : "Add a title to continue.",
+    combinedTooLong || combinedRefused ? "Shorten the title to continue." : null,
     deadline ? null : "Set a deadline to create this task — every main task needs one.",
     dateOrderError ? "Move the deadline to the start date or later to continue." : null,
     selected.length > 0 ? null : "Tick at least one discipline to continue.",
@@ -148,6 +175,7 @@ export function NewMainTaskDialog({
     setDeadline("");
     setOwnerId("");
     setRows({});
+    setCombinedRefused(false);
   }
 
   function submit() {
@@ -155,7 +183,7 @@ export function NewMainTaskDialog({
       const discipline = project.disciplines.find((item) => item.disciplineId === disciplineId);
       return {
         disciplineId,
-        title: `${discipline?.name ?? "Discipline"} — ${title.trim()}`,
+        title: disciplineTaskTitleFor(discipline?.name ?? "Discipline", title),
         description: "",
         assigneeId: row.assigneeId || null,
         deadline: new Date(row.deadline || deadline),
@@ -184,6 +212,13 @@ export function NewMainTaskDialog({
           disciplineTasks.length === 1 ? "" : "s"
         }.`,
         failure: "Couldn't create this task. Try again.",
+        onRefused: (refused) => {
+          setCombinedRefused(
+            Object.entries(refused).some(
+              ([key, messages]) => COMBINED_TITLE_KEY.test(key) && messages.length > 0,
+            ),
+          );
+        },
         onSuccess: (task) => {
           void queryClient.invalidateQueries({ queryKey: ["project", project.id] });
           void queryClient.invalidateQueries({ queryKey: ["dashboard"] });
@@ -239,7 +274,8 @@ export function NewMainTaskDialog({
       }
     >
       <div className="space-y-5">
-        {error ? <ErrorBanner message="Couldn't create this task. Try again." /> : null}
+        {/* A refusal about the combined title is said under Title instead of this generic line. */}
+        {error && !combinedRefused ? <ErrorBanner message="Couldn't create this task. Try again." /> : null}
 
         {nobodyInADiscipline ? (
           <div className="space-y-2 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--page-bg)] p-3">
@@ -259,11 +295,23 @@ export function NewMainTaskDialog({
           <h3 className="text-xs font-semibold uppercase tracking-wide text-[var(--brand-gray)]">
             Details
           </h3>
-          <Field label="Title" error={fieldError(fieldErrors, "title")}>
+          <Field
+            label="Title"
+            error={
+              fieldError(fieldErrors, "title") ??
+              combinedTooLong?.message ??
+              (combinedRefused ? COMBINED_TITLE_REFUSED : undefined)
+            }
+            // The visible line counts the length; a screen reader hears a steady sentence once.
+            errorAnnouncement={
+              !fieldError(fieldErrors, "title") && combinedTooLong ? combinedTooLong.announcement : undefined
+            }
+          >
             <Input
               value={title}
               onChange={(event) => {
                 clearFieldError("title");
+                setCombinedRefused(false);
                 setTitle(event.target.value);
               }}
               required />

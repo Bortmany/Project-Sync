@@ -2773,5 +2773,11 @@ About the two seed steps:
   project read them, so screen and server cannot drift. Name shows a live "37 / 200" counter
   (`counter` on `Field`); nothing typed is cut off. Because that sentence carries the live length,
   `Field`'s `errorAnnouncement` gives a screen reader a steady sentence once instead of re-reading
-  the line on every key; every other form's error still announces itself as before. Every other `shortText` box answers "Keep this
+  the line on every key; every other form's error still announces itself as before.
+- **A main task title must still fit with each discipline's name in front.** New main task titles
+  each discipline task "<Discipline> — <title>" (`disciplineTaskTitleFor()`), and each must fit
+  `SHORT_TEXT_MAX`. `mainTaskTitleTooLongFor()` checks it against the longest ticked discipline as
+  the person types: the line under Title says how long the title can be, and "Create main task"
+  stays grey with "Shorten the title to continue." A server refusal on a `disciplineTasks.N.title`
+  is shown under Title in plain words rather than as the generic failure. Every other `shortText` box answers "Keep this
   to 200 characters or fewer." instead of the checking library's stock wording.

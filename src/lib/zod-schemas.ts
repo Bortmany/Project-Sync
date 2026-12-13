@@ -123,6 +123,40 @@ export function projectCodeOutOfRange(code: string): string | null {
   return `Project codes are ${PROJECT_CODE_MIN} to ${PROJECT_CODE_MAX} characters. This one is ${length}.`;
 }
 
+/** How New main task names each discipline task: "<Discipline> — <main task title>". */
+export function disciplineTaskTitleFor(disciplineName: string, mainTaskTitle: string): string {
+  return `${disciplineName} — ${mainTaskTitle.trim()}`;
+}
+
+export type CombinedTitleProblem = {
+  /** Under the Title box: "With "Mechanical" added in front, this title can be up to 185 characters. This one is 190." */
+  message: string;
+  /** For a screen reader, said once: carries no length, so it is not re-read on every key. */
+  announcement: string;
+};
+
+/**
+ * Whether a main task's title still fits once each ticked discipline's name is put in front of it
+ * (each discipline task's title must stay within SHORT_TEXT_MAX). Judged by the longest ticked name;
+ * null when every combined title fits.
+ */
+export function mainTaskTitleTooLongFor(
+  mainTaskTitle: string,
+  disciplineNames: readonly string[],
+): CombinedTitleProblem | null {
+  const title = mainTaskTitle.trim();
+  if (title.length === 0 || disciplineNames.length === 0) return null;
+  const longest = disciplineNames.reduce((a, b) =>
+    disciplineTaskTitleFor(b, "").length > disciplineTaskTitleFor(a, "").length ? b : a,
+  );
+  if (disciplineTaskTitleFor(longest, title).trim().length <= SHORT_TEXT_MAX) return null;
+  const room = Math.max(0, SHORT_TEXT_MAX - disciplineTaskTitleFor(longest, "").length);
+  return {
+    message: `With "${longest}" added in front, this title can be up to ${room} characters. This one is ${title.length}.`,
+    announcement: `With "${longest}" added in front, this title is too long. Shorten it.`,
+  };
+}
+
 const projectName = z
   .string()
   .trim()

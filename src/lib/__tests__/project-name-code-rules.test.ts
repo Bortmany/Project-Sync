@@ -11,6 +11,8 @@ import {
   PROJECT_NAME_MAX,
   SHORT_TEXT_TOO_LONG,
   UpdateProjectInput,
+  disciplineTaskTitleFor,
+  mainTaskTitleTooLongFor,
   projectCodeOutOfRange,
   projectNameTooLong,
   toFieldErrors,
@@ -87,5 +89,40 @@ describe("every other short text box", () => {
       }),
     );
     expect(mainTask.title).toEqual([SHORT_TEXT_TOO_LONG]);
+  });
+});
+
+describe("a main task title with each discipline's name put in front", () => {
+  it("is fine while every combined title is 200 characters or fewer", () => {
+    // "Mechanical — " is 13 characters, so 187 is the most the title can be.
+    expect(mainTaskTitleTooLongFor("t".repeat(187), ["Mechanical"])).toBeNull();
+    expect(disciplineTaskTitleFor("Mechanical", "t".repeat(187))).toHaveLength(200);
+    expect(mainTaskTitleTooLongFor("", ["Mechanical"])).toBeNull();
+    expect(mainTaskTitleTooLongFor("t".repeat(200), [])).toBeNull();
+  });
+
+  it("names the longest ticked discipline, the room left and the current length", () => {
+    const problem = mainTaskTitleTooLongFor("t".repeat(190), ["HSE", "Mechanical", "Civil"]);
+    expect(problem?.message).toBe(
+      'With "Mechanical" added in front, this title can be up to 187 characters. This one is 190.',
+    );
+    expect(problem?.announcement).toBe('With "Mechanical" added in front, this title is too long. Shorten it.');
+    expect(problem?.announcement).not.toMatch(/\d/);
+  });
+
+  it("agrees with the server: what it lets through, the server accepts", () => {
+    for (const length of [186, 187, 188]) {
+      const title = "t".repeat(length);
+      const combined = disciplineTaskTitleFor("Mechanical", title);
+      const server = CreateMainTaskInput.safeParse({
+        projectId: "pr-1",
+        title,
+        description: "",
+        priority: "LOW",
+        deadline: new Date("2027-01-01"),
+        disciplineTasks: [{ disciplineId: "d-1", title: combined, deadline: new Date("2027-01-01") }],
+      });
+      expect(server.success).toBe(mainTaskTitleTooLongFor(title, ["Mechanical"]) === null);
+    }
   });
 });
