@@ -1,4 +1,6 @@
 // Tabs — a simple controlled/uncontrolled tab strip used by the task detail screens.
+// Pass `activeId` (with `onChange`) when something outside the strip must be able to switch it —
+// the project page's "Open the Team tab" in New main task does. Without it the strip keeps its own.
 
 "use client";
 
@@ -9,13 +11,17 @@ export type TabItem = { id: string; label: string; content: ReactNode };
 export function Tabs({
   items,
   initialId,
+  activeId,
   onChange,
 }: {
   items: TabItem[];
   initialId?: string;
+  /** The selected tab, when the page holds that choice itself. */
+  activeId?: string;
   onChange?: (id: string) => void;
 }) {
-  const [active, setActive] = useState(initialId ?? items[0]?.id ?? "");
+  const [ownActive, setActive] = useState(initialId ?? items[0]?.id ?? "");
+  const active = activeId ?? ownActive;
   const current = items.find((item) => item.id === active) ?? items[0];
   const stripRef = useRef<HTMLDivElement>(null);
   // True while some tabs sit off the right edge of a narrow screen. It drives the visible
@@ -61,6 +67,7 @@ export function Tabs({
                   role="tab"
                   type="button"
                   aria-selected={selected}
+                  data-tab-id={item.id}
                   onClick={(event) => {
                     setActive(item.id);
                     onChange?.(item.id);

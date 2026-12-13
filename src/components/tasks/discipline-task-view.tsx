@@ -233,16 +233,16 @@ export function DisciplineTaskView({ taskId }: { taskId: string }) {
       />
 
       <header className="space-y-2">
-        <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-[var(--brand-gray)]">
+        <p className="flex min-w-0 items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-[var(--brand-gray)]">
           <span
-            className="inline-block h-2.5 w-2.5 rounded-full"
+            className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
             style={{ backgroundColor: data.disciplineColorHex }}
             aria-hidden="true"
           />
-          {data.disciplineName}
+          <span className="min-w-0 break-words [overflow-wrap:anywhere]">{data.disciplineName}</span>
         </p>
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="min-w-0 break-words text-xl font-semibold text-[var(--brand-primary)]">
+          <h1 className="min-w-0 break-words [overflow-wrap:anywhere] text-xl font-semibold text-[var(--brand-primary)]">
             {data.title}
           </h1>
           <StatusBadge status={data.status} />
@@ -261,7 +261,8 @@ export function DisciplineTaskView({ taskId }: { taskId: string }) {
           Deadline {formatDate(data.deadline)}
           {data.isOverdue ? " — overdue" : ""}
         </p>
-        <p className="text-sm">
+        {/* The main task's title can be one long unbroken word: it wraps instead of running off. */}
+        <p className="min-w-0 break-words [overflow-wrap:anywhere] text-sm">
           Part of:{" "}
           <Link
             href={`/tasks/${data.mainTaskId}`}

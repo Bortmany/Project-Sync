@@ -34,7 +34,13 @@ import {
   Tabs,
   Textarea,
 } from "@/components/ui";
-import type { ProjectDTO, ProjectStatusName } from "@/lib/zod-schemas";
+import {
+  PROJECT_NAME_MAX,
+  PROJECT_NAME_TOO_LONG_ANNOUNCEMENT,
+  projectNameTooLong,
+  type ProjectDTO,
+  type ProjectStatusName,
+} from "@/lib/zod-schemas";
 
 export function EditProjectDialog({
   project,
@@ -71,6 +77,9 @@ export function EditProjectDialog({
     startDate && targetDate && targetDate < startDate
       ? "Deadline can't be before the start date."
       : undefined;
+  // The server's own limit (src/lib/zod-schemas.ts), said as the person types rather than refused
+  // after Save.
+  const nameTooLong = projectNameTooLong(name);
 
   return (
     <Modal
@@ -78,54 +87,70 @@ export function EditProjectDialog({
       title="Edit project"
       onClose={cancel}
       footer={
-        <>
+        <div className="flex items-start gap-2">
           <Button variant="ghost" onClick={cancel}>
             Cancel
           </Button>
-          <Button
-            loading={pending}
-            disabled={!name.trim() || Boolean(dateOrderError)}
-            onClick={() =>
-              run(
-                async () => {
-                  // The setting has its own action because it has its own audit line: turning a
-                  // check off is a decision worth finding in the trail later.
-                  if (signoff !== project.externalSignoffRequired) {
-                    const toggled = await setExternalSignoffRequired({
-                      projectId: project.id,
-                      required: signoff,
+          <div className="flex flex-col items-end gap-1">
+            <Button
+              loading={pending}
+              disabled={!name.trim() || Boolean(dateOrderError) || nameTooLong !== null}
+              aria-describedby={nameTooLong ? "edit-project-save-reason" : undefined}
+              onClick={() =>
+                run(
+                  async () => {
+                    // The setting has its own action because it has its own audit line: turning a
+                    // check off is a decision worth finding in the trail later.
+                    if (signoff !== project.externalSignoffRequired) {
+                      const toggled = await setExternalSignoffRequired({
+                        projectId: project.id,
+                        required: signoff,
+                      });
+                      if (!toggled.ok) return toggled;
+                    }
+                    return updateProject({
+                      id: project.id,
+                      name: name.trim(),
+                      description: description.trim(),
+                      status,
+                      startDate: startDate ? new Date(startDate) : null,
+                      targetDate: targetDate ? new Date(targetDate) : null,
                     });
-                    if (!toggled.ok) return toggled;
-                  }
-                  return updateProject({
-                    id: project.id,
-                    name: name.trim(),
-                    description: description.trim(),
-                    status,
-                    startDate: startDate ? new Date(startDate) : null,
-                    targetDate: targetDate ? new Date(targetDate) : null,
-                  });
-                },
-                {
-                  success: "Project updated.",
-                  failure: "Couldn't save these changes. Try again.",
-                  onSuccess: () => {
-                    void queryClient.invalidateQueries({ queryKey: ["project", project.id] });
-                    void queryClient.invalidateQueries({ queryKey: ["projects"] });
-                    onClose();
                   },
-                },
-              )
-            }
-          >
-            Save changes
-          </Button>
-        </>
+                  {
+                    success: "Project updated.",
+                    failure: "Couldn't save these changes. Try again.",
+                    onSuccess: () => {
+                      void queryClient.invalidateQueries({ queryKey: ["project", project.id] });
+                      void queryClient.invalidateQueries({ queryKey: ["projects"] });
+                      onClose();
+                    },
+                  },
+                )
+              }
+            >
+              Save changes
+            </Button>
+            {/* What a greyed-out Save is waiting for, tied to it — as New project's Next does. */}
+            {nameTooLong ? (
+              <span id="edit-project-save-reason" className="text-right text-xs text-[var(--brand-gray)]">
+                Shorten the name to continue.
+              </span>
+            ) : null}
+          </div>
+        </div>
       }
     >
       <div className="space-y-3">
         {error ? <ErrorBanner message="Couldn't save these changes. Try again." /> : null}
-        <Field label="Name" error={fieldError(fieldErrors, "name")}>
+        <Field
+          label="Name"
+          counter={{ text: `${name.trim().length} / ${PROJECT_NAME_MAX}`, over: nameTooLong !== null }}
+          error={fieldError(fieldErrors, "name") ?? nameTooLong ?? undefined}
+          errorAnnouncement={
+            !fieldError(fieldErrors, "name") && nameTooLong ? PROJECT_NAME_TOO_LONG_ANNOUNCEMENT : undefined
+          }
+        >
           <Input
             value={name}
             onChange={(event) => {
@@ -205,6 +230,8 @@ export function ProjectView({
   const me = useMe();
   const project = useProject(projectId);
   const [editOpen, setEditOpen] = useState(false);
+  // Which tab is showing, held here so "Open the Team tab" in New main task can switch to Team.
+  const [tab, setTab] = useState("tasks");
 
   if (project.isError) {
     return (
@@ -238,7 +265,10 @@ export function ProjectView({
 
       <header className="space-y-3">
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold text-[var(--brand-primary)]">{data.name}</h1>
+          {/* A name of up to 200 characters with no spaces wraps instead of running off screen. */}
+          <h1 className="min-w-0 break-words [overflow-wrap:anywhere] text-2xl font-semibold text-[var(--brand-primary)]">
+            {data.name}
+          </h1>
           <span className="rounded-full bg-[var(--page-bg)] px-2 py-0.5 text-xs text-[var(--brand-text)]">
             {data.code}
           </span>
@@ -297,11 +327,19 @@ export function ProjectView({
       ) : null}
 
       <Tabs
+        activeId={tab}
+        onChange={setTab}
         items={[
           {
             id: "tasks",
             label: external ? "Your tasks" : "Tasks",
-            content: <ProjectTasksTab project={data} canManage={canManage} />,
+            content: (
+              <ProjectTasksTab
+                project={data}
+                canManage={canManage}
+                onOpenTeam={external ? undefined : () => setTab("team")}
+              />
+            ),
           },
           {
             id: "gantt",

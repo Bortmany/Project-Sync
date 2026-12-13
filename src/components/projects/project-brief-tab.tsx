@@ -136,7 +136,7 @@ export function ProjectBriefTab({ project }: { project: ProjectDTO }) {
                     >
                       <Link
                         href={task.linkUrl}
-                        className="font-semibold text-[var(--brand-primary)] hover:underline"
+                        className="min-w-0 break-words [overflow-wrap:anywhere] font-semibold text-[var(--brand-primary)] hover:underline"
                       >
                         {task.title}
                       </Link>

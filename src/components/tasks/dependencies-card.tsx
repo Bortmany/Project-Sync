@@ -91,7 +91,7 @@ export function DependenciesCard({
             >
               <Link
                 href={`/discipline-tasks/${dependency.id}`}
-                className="inline-flex min-h-11 items-center min-w-0 flex-1 basis-40 break-words text-[var(--brand-primary)] hover:underline"
+                className="inline-flex min-h-11 items-center min-w-0 flex-1 basis-40 break-words [overflow-wrap:anywhere] text-[var(--brand-primary)] hover:underline"
               >
                 {dependency.title}
               </Link>
@@ -210,7 +210,7 @@ function AddDependencyDialog({
       }
     >
       <div className="space-y-3">
-        <p className="text-sm text-[var(--brand-text)]">
+        <p className="break-words [overflow-wrap:anywhere] text-sm text-[var(--brand-text)]">
           Pick the task that has to finish before &ldquo;{task.title}&rdquo; can be completed. You
           can choose from the other tasks under &ldquo;{task.mainTaskTitle}&rdquo;.
         </p>
@@ -253,7 +253,7 @@ function AddDependencyDialog({
                           chosen ? "bg-[var(--page-bg)] ring-2 ring-inset ring-[var(--brand-primary)]" : ""
                         }`}
                       >
-                        <span className="min-w-0 flex-1 basis-40 break-words text-[var(--brand-ink)]">
+                        <span className="min-w-0 flex-1 basis-40 break-words [overflow-wrap:anywhere] text-[var(--brand-ink)]">
                           {item.title}
                         </span>
                         <span className="text-xs text-[var(--brand-gray)]">{item.code}</span>
@@ -335,7 +335,7 @@ function RemoveDependencyDialog({
     >
       <div className="space-y-3">
         {error ? <ErrorBanner message={error} /> : null}
-        <p className="text-sm text-[var(--brand-text)]">
+        <p className="break-words [overflow-wrap:anywhere] text-sm text-[var(--brand-text)]">
           &ldquo;{task.title}&rdquo; will no longer have to wait for &ldquo;{dependency?.title}
           &rdquo;. The change is recorded in the task&apos;s activity.
         </p>

@@ -21,7 +21,16 @@ import {
   Skeleton,
   Textarea,
 } from "@/components/ui";
-import type { RoleName } from "@/lib/zod-schemas";
+import {
+  PROJECT_CODE_MAX,
+  PROJECT_CODE_MIN,
+  PROJECT_CODE_OUT_OF_RANGE_ANNOUNCEMENT,
+  PROJECT_NAME_MAX,
+  PROJECT_NAME_TOO_LONG_ANNOUNCEMENT,
+  projectCodeOutOfRange,
+  projectNameTooLong,
+  type RoleName,
+} from "@/lib/zod-schemas";
 
 type MemberRow = { key: string; user: PickedUser | null; projectRole: RoleName; disciplineId: string };
 
@@ -46,6 +55,26 @@ const CONTRACTOR_ROLE_OPTIONS: { value: RoleName; label: string }[] = [
 function listOf(items: string[]): string {
   if (items.length <= 1) return items.join("");
   return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+}
+
+/**
+ * Why a colleague's row on the people step is holding Create project back, or null. A discipline the
+ * project no longer runs counts as unfinished (step 2's clearing normally prevents it; the server's
+ * own refusal is the last line of defence, so the value is sent as it is, never quietly dropped).
+ * Contractors keep their own fuller note (ContractorRowHint).
+ */
+export function teamRowProblem(
+  row: { user: PickedUser | null; projectRole: RoleName; disciplineId: string },
+  tickedDisciplineIds: readonly string[],
+): string | null {
+  if (!row.user) return "Pick a person for this row, or remove it.";
+  if (row.user.role === "EXTERNAL") return null;
+  if (row.disciplineId && !tickedDisciplineIds.includes(row.disciplineId)) {
+    return "This discipline isn't on the project any more. Choose another, or tick it again in the previous step.";
+  }
+  if (row.projectRole === "PROJECT_MANAGER" || row.disciplineId) return null;
+  const role = row.projectRole === "DISCIPLINE_LEAD" ? "discipline lead" : "engineer";
+  return `Choose a discipline for this ${role}.`;
 }
 
 function newKey(): string {
@@ -115,6 +144,9 @@ export function NewProjectDialog({
   const [disciplineIds, setDisciplineIds] = useState<string[]>([]);
   const [members, setMembers] = useState<MemberRow[]>([]);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
+  // Whether the person has left the Code box. A code that is still too short is grey help (in the
+  // reason beside Next) while they are typing it, and a red line under the box once they move on.
+  const [codeLeft, setCodeLeft] = useState(false);
   // Whether the person has changed the team list yet. Until they have, a missing project manager is
   // a quiet hint rather than a red error — nobody has done anything wrong by opening step 3.
   const [teamEdited, setTeamEdited] = useState(false);
@@ -149,6 +181,19 @@ export function NewProjectDialog({
   }, [focusStep]);
 
   function goToStep(next: number) {
+    // Leaving step 2: a discipline still unticked comes off every person's row — otherwise it stays
+    // chosen but hidden on step 3 and the server refuses Create project. Unticking and ticking it
+    // again on step 2 keeps everyone's pick. A contractor's row is left alone: their discipline is
+    // their account's, and their row already says to tick it again.
+    if (step === 2) {
+      setMembers((current) =>
+        current.map((row) =>
+          row.disciplineId && !disciplineIds.includes(row.disciplineId) && row.user?.role !== "EXTERNAL"
+            ? { ...row, disciplineId: "" }
+            : row,
+        ),
+      );
+    }
     setStep(next);
     setFocusStep(next);
   }
@@ -221,7 +266,19 @@ export function NewProjectDialog({
       ? "Deadline can't be before the start date."
       : undefined;
 
-  const step1Valid = Boolean(name.trim() && code.trim() && startDate && targetDate) && !dateOrderError;
+  // The name and code limits are the server's own (src/lib/zod-schemas.ts), checked as the person
+  // types — a name over the limit used to pass all three steps and only be refused at the very end.
+  // Nothing is cut off: a pasted long name stays visible so the person can trim it themselves.
+  const nameTooLong = projectNameTooLong(name);
+  const codeOutOfRange = projectCodeOutOfRange(code);
+  const codeError =
+    codeOutOfRange && (codeLeft || code.trim().length > PROJECT_CODE_MAX) ? codeOutOfRange : null;
+
+  const step1Valid =
+    Boolean(name.trim() && code.trim() && startDate && targetDate) &&
+    !dateOrderError &&
+    !nameTooLong &&
+    !codeOutOfRange;
   // What a greyed-out Next on step 1 is waiting for, said beside it: nothing else on the step says
   // the dates are needed, so Next used to stay grey with no reason given.
   const step1Missing = [
@@ -230,7 +287,21 @@ export function NewProjectDialog({
     startDate ? null : "a start date",
     targetDate ? null : "a deadline",
   ].filter((item): item is string => item !== null);
+  const step1Reasons = [
+    step1Missing.length > 0 ? `Add ${listOf(step1Missing)} to continue.` : null,
+    nameTooLong ? "Shorten the name to continue." : null,
+    codeOutOfRange
+      ? `Make the code ${PROJECT_CODE_MIN} to ${PROJECT_CODE_MAX} characters to continue.`
+      : null,
+  ].filter((item): item is string => item !== null);
   const step2Valid = disciplineIds.length > 0;
+  // The creator is the only person on the list and holds no discipline yet: the project can still be
+  // created, but "New main task" will have nobody to assign, so step 3 says so (a note, not an error).
+  const pickedRows = members.filter((row) => row.user);
+  const creatorAlone =
+    pickedRows.length === 1 &&
+    pickedRows[0].user?.id === me?.id &&
+    !pickedRows[0].disciplineId;
   const hasProjectManager = members.some((row) => row.projectRole === "PROJECT_MANAGER" && row.user);
   const step3Valid =
     members.length > 0 &&
@@ -238,7 +309,7 @@ export function NewProjectDialog({
     members.every(
       (row) =>
         row.user &&
-        (row.projectRole === "PROJECT_MANAGER" || row.disciplineId.length > 0) &&
+        rowProblem(row) === null &&
         (row.user.role !== "EXTERNAL" || contractorRowProblem(row.user.disciplineId) === null),
     );
 
@@ -247,11 +318,7 @@ export function NewProjectDialog({
    * (ContractorRowHint); this covers the empty row and the missing discipline.
    */
   function rowProblem(row: MemberRow): string | null {
-    if (!row.user) return "Pick a person for this row, or remove it.";
-    if (row.projectRole === "PROJECT_MANAGER" || row.user.role === "EXTERNAL") return null;
-    if (row.disciplineId) return null;
-    const role = row.projectRole === "DISCIPLINE_LEAD" ? "discipline lead" : "engineer";
-    return `Choose a discipline for this ${role}.`;
+    return teamRowProblem(row, disciplineIds);
   }
 
   // Which rows still need something, named by what the person can see on them: the name picked on
@@ -281,6 +348,7 @@ export function NewProjectDialog({
     setStartDate("");
     setTargetDate("");
     setDisciplineIds([]);
+    setCodeLeft(false);
     setMembers([]);
     setTeamEdited(false);
     setLeftRows(new Set());
@@ -312,6 +380,8 @@ export function NewProjectDialog({
             .map((row) => ({
               userId: row.user?.id ?? "",
               projectRole: row.projectRole,
+              // Sent as it is: a discipline the project does not run is caught above (rowProblem)
+              // and, failing that, refused by the server — never quietly turned into "none".
               disciplineId: row.disciplineId || null,
             })),
         }),
@@ -372,13 +442,13 @@ export function NewProjectDialog({
               <Button
                 onClick={() => goToStep(2)}
                 disabled={!step1Valid}
-                aria-describedby={step1Missing.length > 0 ? "new-project-next-reason" : undefined}
+                aria-describedby={step1Reasons.length > 0 ? "new-project-next-reason" : undefined}
               >
                 Next
               </Button>
-              {step1Missing.length > 0 ? (
-                <span id="new-project-next-reason" className="text-xs text-[var(--brand-gray)]">
-                  {`Add ${listOf(step1Missing)} to continue.`}
+              {step1Reasons.length > 0 ? (
+                <span id="new-project-next-reason" className="text-right text-xs text-[var(--brand-gray)]">
+                  {step1Reasons.join(" ")}
                 </span>
               ) : null}
             </div>
@@ -427,7 +497,18 @@ export function NewProjectDialog({
 
         {step === 1 ? (
           <div className="space-y-3">
-            <Field label="Name" error={fieldError(fieldErrors, "name")}>
+            <Field
+              label="Name"
+              counter={{
+                text: `${name.trim().length} / ${PROJECT_NAME_MAX}`,
+                over: nameTooLong !== null,
+              }}
+              error={fieldError(fieldErrors, "name") ?? nameTooLong ?? undefined}
+              // The visible line counts the length; a screen reader hears a steady sentence once.
+              errorAnnouncement={
+                !fieldError(fieldErrors, "name") && nameTooLong ? PROJECT_NAME_TOO_LONG_ANNOUNCEMENT : undefined
+              }
+            >
               <Input
                 ref={nameBox}
                 value={name}
@@ -440,12 +521,16 @@ export function NewProjectDialog({
             </Field>
             <Field
               label="Code"
-              hint="Short code used in task lists and tags"
-              error={fieldError(fieldErrors, "code")}
+              hint={`Short code used in task lists and tags — ${PROJECT_CODE_MIN} to ${PROJECT_CODE_MAX} characters`}
+              error={fieldError(fieldErrors, "code") ?? codeError ?? undefined}
+              errorAnnouncement={
+                !fieldError(fieldErrors, "code") && codeError ? PROJECT_CODE_OUT_OF_RANGE_ANNOUNCEMENT : undefined
+              }
             >
               <Input
                 value={code}
                 placeholder="e.g. LNG-T5"
+                onBlur={() => setCodeLeft(true)}
                 onChange={(event) => {
                   // A refusal about the code no longer applies once the code changes: its line
                   // under the box goes, and so does any banner that came with it.
@@ -635,7 +720,9 @@ export function NewProjectDialog({
                 <Select
                   aria-label="Discipline"
                   value={row.disciplineId}
-                  disabled={row.projectRole === "PROJECT_MANAGER" || row.user?.role === "EXTERNAL"}
+                  // A project manager may also hold a discipline if they will do the work too —
+                  // optional, never required (rowProblem asks nothing of them).
+                  disabled={row.user?.role === "EXTERNAL"}
                   onChange={(event) =>
                     editMembers((current) =>
                       current.map((item) =>
@@ -670,6 +757,13 @@ export function NewProjectDialog({
                 ) : null}
               </div>
             ))}
+            {creatorAlone ? (
+              <p className="text-xs text-[var(--brand-text)]">
+                You can create this project on your own. Main tasks need at least one person in a
+                discipline — add them now with + Add person or later in the Team tab, or pick a
+                discipline for yourself if you will do the work too.
+              </p>
+            ) : null}
             {!hasProjectManager ? (
               <p
                 id="new-project-manager-reason"

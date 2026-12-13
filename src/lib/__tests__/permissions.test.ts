@@ -154,6 +154,30 @@ describe("project manager", () => {
   it("may start a new project", () => {
     expect(can(pm, "CREATE_PROJECT", {})).toBe(true);
   });
+
+  it("holding a discipline neither widens nor narrows what they may do (Dec 2026: optional for a PM)", () => {
+    const pmWithDiscipline: Actor = {
+      ...pm,
+      memberships: [{ projectId: PROJECT, projectRole: "PROJECT_MANAGER", disciplineId: MECH }],
+    };
+    const contexts: PermissionContext[] = [
+      {},
+      { ...ownCtx, assigneeId: "someone-else" },
+      { ...ownCtx, disciplineId: ELEC, assigneeId: "someone-else" },
+      { ...ownCtx, assigneeId: pm.userId },
+      { projectId: OTHER_PROJECT, orgId: ORG },
+      { projectId: PROJECT, orgId: OTHER_ORG },
+    ];
+    for (const ctx of contexts) {
+      for (const action of ALL_ACTIONS) {
+        expect({ action, ctx, allowed: can(pmWithDiscipline, action, ctx) }).toEqual({
+          action,
+          ctx,
+          allowed: can(pm, action, ctx),
+        });
+      }
+    }
+  });
 });
 
 describe("discipline lead", () => {

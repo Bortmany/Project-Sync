@@ -50,7 +50,15 @@ import {
   Tabs,
   Textarea,
 } from "@/components/ui";
-import type { MainTaskDTO, PriorityName, ProjectDTO, TaskStatusName } from "@/lib/zod-schemas";
+import {
+  DISCIPLINE_TASK_TITLE_TOO_LONG_ANNOUNCEMENT,
+  SHORT_TEXT_MAX,
+  disciplineTaskTitleTooLong,
+  type MainTaskDTO,
+  type PriorityName,
+  type ProjectDTO,
+  type TaskStatusName,
+} from "@/lib/zod-schemas";
 
 const PRIORITIES: { value: PriorityName; label: string }[] = [
   { value: "LOW", label: "Low" },
@@ -379,6 +387,9 @@ export function AddDisciplineTaskDialog({
   const members = (project?.members ?? []).filter(
     (member) => member.disciplineId === disciplineId,
   );
+  // The title is pre-filled "<Discipline> — <main task title>", which can pass the server's limit
+  // (src/lib/zod-schemas.ts). Said as soon as it does, not after Add; nothing is cut off.
+  const titleTooLong = disciplineTaskTitleTooLong(title);
 
   return (
     <Modal
@@ -386,41 +397,50 @@ export function AddDisciplineTaskDialog({
       title="Add a discipline task"
       onClose={cancel}
       footer={
-        <>
+        <div className="flex items-start gap-2">
           <Button variant="ghost" onClick={cancel}>
             Cancel
           </Button>
-          <Button
-            loading={pending}
-            disabled={!disciplineId || !title.trim() || !deadline}
-            onClick={() =>
-              run(
-                () =>
-                  createDisciplineTask({
-                    mainTaskId: task.id,
-                    disciplineId,
-                    title: title.trim(),
-                    assigneeId: assigneeId || null,
-                    deadline: new Date(deadline),
-                    priority: task.priority,
-                    isMandatory,
-                    requiredDocuments: [],
-                  }),
-                {
-                  success: "Discipline task added.",
-                  failure: "Couldn't add this discipline task. Try again.",
-                  onSuccess: () => {
-                    void queryClient.invalidateQueries({ queryKey: ["task", task.id] });
-                    void queryClient.invalidateQueries({ queryKey: ["project", task.projectId] });
-                    cancel();
+          <div className="flex flex-col items-end gap-1">
+            <Button
+              loading={pending}
+              disabled={!disciplineId || !title.trim() || !deadline || titleTooLong !== null}
+              aria-describedby={titleTooLong ? "add-discipline-task-reason" : undefined}
+              onClick={() =>
+                run(
+                  () =>
+                    createDisciplineTask({
+                      mainTaskId: task.id,
+                      disciplineId,
+                      title: title.trim(),
+                      assigneeId: assigneeId || null,
+                      deadline: new Date(deadline),
+                      priority: task.priority,
+                      isMandatory,
+                      requiredDocuments: [],
+                    }),
+                  {
+                    success: "Discipline task added.",
+                    failure: "Couldn't add this discipline task. Try again.",
+                    onSuccess: () => {
+                      void queryClient.invalidateQueries({ queryKey: ["task", task.id] });
+                      void queryClient.invalidateQueries({ queryKey: ["project", task.projectId] });
+                      cancel();
+                    },
                   },
-                },
-              )
-            }
-          >
-            Add task
-          </Button>
-        </>
+                )
+              }
+            >
+              Add task
+            </Button>
+            {/* What a greyed-out Add is waiting for, tied to it — as New project's Next does. */}
+            {titleTooLong ? (
+              <span id="add-discipline-task-reason" className="text-right text-xs text-[var(--brand-gray)]">
+                Shorten the title to continue.
+              </span>
+            ) : null}
+          </div>
+        </div>
       }
     >
       <div className="space-y-3">
@@ -444,7 +464,17 @@ export function AddDisciplineTaskDialog({
             ))}
           </Select>
         </Field>
-        <Field label="Title" error={fieldError(fieldErrors, "title")}>
+        <Field
+          label="Title"
+          counter={{ text: `${title.trim().length} / ${SHORT_TEXT_MAX}`, over: titleTooLong !== null }}
+          error={fieldError(fieldErrors, "title") ?? titleTooLong ?? undefined}
+          // The visible line counts the length; a screen reader hears a steady sentence once.
+          errorAnnouncement={
+            !fieldError(fieldErrors, "title") && titleTooLong
+              ? DISCIPLINE_TASK_TITLE_TOO_LONG_ANNOUNCEMENT
+              : undefined
+          }
+        >
           <Input
             value={title}
             onChange={(event) => {
@@ -538,7 +568,7 @@ export function MainTaskView({ taskId }: { taskId: string }) {
 
       <header className="space-y-3">
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="min-w-0 break-words text-xl font-semibold text-[var(--brand-primary)]">
+          <h1 className="min-w-0 break-words [overflow-wrap:anywhere] text-xl font-semibold text-[var(--brand-primary)]">
             {data.title}
           </h1>
           <StatusBadge status={data.effectiveStatus} overridden={Boolean(data.statusOverride)} />
@@ -617,7 +647,7 @@ export function MainTaskView({ taskId }: { taskId: string }) {
                       }`}
                     >
                       <DisciplineDot colorHex={item.colorHex} code={item.code} showCode />
-                      <span className="w-full min-w-0 basis-full text-sm font-semibold text-[var(--brand-ink)] sm:w-auto sm:flex-1 sm:basis-40">
+                      <span className="w-full min-w-0 basis-full break-words [overflow-wrap:anywhere] text-sm font-semibold text-[var(--brand-ink)] sm:w-auto sm:flex-1 sm:basis-40">
                         {item.title}
                       </span>
                       {item.assigneeName ? (

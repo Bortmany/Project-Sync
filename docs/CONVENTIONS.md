@@ -2750,3 +2750,54 @@ About the two seed steps:
   `cardsBelow="lg"` (give both the same value); the project Documents tab uses it for its
   seven-column table. `DesktopTable` is `relative`, so a visually hidden file input inside it can no
   longer escape the sideways scroll and widen the whole page.
+
+### Small fixes after the overnight test (December 2026)
+
+- **A project manager may also hold a discipline — optional, never required.** The wizard's people
+  step, the Team tab's Members list and "Add a member" no longer grey out a project manager's
+  Discipline box; leaving it empty is still valid everywhere. The server always allowed it. A project
+  manager who holds a discipline appears in that discipline's people count and "Lead" list on the
+  Team tab, can be assigned its discipline tasks, and sees them in My tasks like anyone else. Like
+  anyone else in that discipline, they also see its department noticeboard and receive its
+  whole-department @-mentions on that project — always inside their own company only. Their
+  permissions are unchanged (`permissions.test.ts`, `pm-discipline.service.test.ts`). Unticking a
+  discipline on New project's step 2 clears it from every person's row on step 3 (a contractor's
+  row keeps their account's discipline and its own "tick it again" note). The clearing happens
+  when the person LEAVES step 2, so unticking and ticking again there keeps everyone's pick, and
+  a row still naming a discipline the project does not run counts as unfinished (`teamRowProblem()`:
+  grey Create project with a reason); the value is never quietly dropped, and the server's own
+  refusal stays the last line of defence.
+- **The people search (`UserPicker`) opens its list only on typing, a click or the down arrow** —
+  not merely on focus. "Add a member" opens with the cursor in it and no list, so one Escape
+  closes the dialog; with a list visibly open, the first Escape closes just the list.
+- **Add a discipline task's Title** (pre-filled "<Discipline> — <main task title>") gets the live
+  counter, "Discipline task titles can be up to 200 characters. This one is N.", a grey Add with
+  "Shorten the title to continue." and the steady announcement (`disciplineTaskTitleTooLong()`).
+- **New main task is never a silent dead end.** With nobody in any discipline it says so as it
+  opens, with an "Open the Team tab" button (the project page holds the selected tab — `Tabs` takes
+  `activeId` — so the dialog can switch it). A greyed-out "Create main task" always lists what is
+  missing beside it, tied to the button with `aria-describedby`. New project's people step says a
+  creator alone can carry on, and how to make main tasks possible.
+- **Project name and code limits live once, in `zod-schemas.ts`** (`PROJECT_NAME_MAX`,
+  `PROJECT_CODE_MIN`/`MAX`, `projectNameTooLong()`, `projectCodeOutOfRange()`); New project and Edit
+  project read them, so screen and server cannot drift. Name shows a live "37 / 200" counter
+  (`counter` on `Field`); nothing typed is cut off. Because that sentence carries the live length,
+  `Field`'s `errorAnnouncement` gives a screen reader a steady sentence once instead of re-reading
+  the line on every key; every other form's error still announces itself as before.
+- **A main task title must still fit with each discipline's name in front.** New main task titles
+  each discipline task "<Discipline> — <title>" (`disciplineTaskTitleFor()`), and each must fit
+  `SHORT_TEXT_MAX`. `mainTaskTitleTooLongFor()` checks it against the longest ticked discipline as
+  the person types: the line under Title says how long the title can be, and "Create main task"
+  stays grey with "Shorten the title to continue." A server refusal on a `disciplineTasks.N.title`
+  is shown under Title in plain words rather than as the generic failure, and greys the button
+  until the title changes; the general banner is left out only when the title was the sole problem.
+- **Long unbroken names wrap, never push sideways.** A project name, task title or discipline name
+  can be 200 characters with no spaces. Wherever one is shown in a flex row it carries `min-w-0`
+  plus `break-words [overflow-wrap:anywhere]`: the shared `Modal` title (its Close button stays on
+  screen), `Breadcrumb`, the project, main-task and discipline-task headings, toasts (also capped
+  to the screen width), `Field` help and error lines, the project brief's task rows and New main
+  task's discipline rows and title hint; on the task pages, the "Discipline progress" rows, the
+  discipline name line and "Part of: <main task>", the required-documents list, the dependencies
+  card and its dialogs, document group headings, the delete-document check and the activity lines.
+  `CellText` and `PhoneCard` already wrapped. Every other `shortText` box answers "Keep this
+  to 200 characters or fewer." instead of the checking library's stock wording.
