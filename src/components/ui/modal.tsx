@@ -312,8 +312,12 @@ export function Modal({
         tabIndex={-1}
         className={`max-h-[90vh] w-full ${SIZE_CLASS[size]} overflow-y-auto rounded-[var(--radius)] bg-white shadow-lg focus:outline-none`}
       >
-        <header className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3">
-          <h2 className="text-sm font-semibold text-[var(--brand-ink)]">{title}</h2>
+        {/* A title can carry a project name or task title of up to 200 characters with no spaces:
+            it wraps anywhere and shrinks, so the close button beside it always stays on screen. */}
+        <header className="flex items-center justify-between gap-2 border-b border-[var(--border)] px-4 py-3">
+          <h2 className="min-w-0 flex-1 break-words [overflow-wrap:anywhere] text-sm font-semibold text-[var(--brand-ink)]">
+            {title}
+          </h2>
           <button
             type="button"
             onClick={onClose}
@@ -326,7 +330,7 @@ export function Modal({
             </svg>
           </button>
         </header>
-        <div className="px-4 py-4 text-sm text-[var(--brand-text)]">{children}</div>
+        <div className="min-w-0 px-4 py-4 text-sm text-[var(--brand-text)]">{children}</div>
         {footer ? (
           <footer className="flex justify-end gap-2 border-t border-[var(--border)] px-4 py-3">
             {footer}

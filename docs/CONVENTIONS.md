@@ -2779,5 +2779,12 @@ About the two seed steps:
   `SHORT_TEXT_MAX`. `mainTaskTitleTooLongFor()` checks it against the longest ticked discipline as
   the person types: the line under Title says how long the title can be, and "Create main task"
   stays grey with "Shorten the title to continue." A server refusal on a `disciplineTasks.N.title`
-  is shown under Title in plain words rather than as the generic failure. Every other `shortText` box answers "Keep this
+  is shown under Title in plain words rather than as the generic failure, and greys the button
+  until the title changes; the general banner is left out only when the title was the sole problem.
+- **Long unbroken names wrap, never push sideways.** A project name, task title or discipline name
+  can be 200 characters with no spaces. Wherever one is shown in a flex row it carries `min-w-0`
+  plus `break-words [overflow-wrap:anywhere]`: the shared `Modal` title (its Close button stays on
+  screen), `Breadcrumb`, the project, main-task and discipline-task headings, toasts (also capped
+  to the screen width), `Field` help and error lines, the project brief's task rows and New main
+  task's discipline rows and title hint. `CellText` and `PhoneCard` already wrapped. Every other `shortText` box answers "Keep this
   to 200 characters or fewer." instead of the checking library's stock wording.

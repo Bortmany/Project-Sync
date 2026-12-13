@@ -538,7 +538,7 @@ export function MainTaskView({ taskId }: { taskId: string }) {
 
       <header className="space-y-3">
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="min-w-0 break-words text-xl font-semibold text-[var(--brand-primary)]">
+          <h1 className="min-w-0 break-words [overflow-wrap:anywhere] text-xl font-semibold text-[var(--brand-primary)]">
             {data.title}
           </h1>
           <StatusBadge status={data.effectiveStatus} overridden={Boolean(data.statusOverride)} />

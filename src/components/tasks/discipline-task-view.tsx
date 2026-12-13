@@ -242,7 +242,7 @@ export function DisciplineTaskView({ taskId }: { taskId: string }) {
           {data.disciplineName}
         </p>
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="min-w-0 break-words text-xl font-semibold text-[var(--brand-primary)]">
+          <h1 className="min-w-0 break-words [overflow-wrap:anywhere] text-xl font-semibold text-[var(--brand-primary)]">
             {data.title}
           </h1>
           <StatusBadge status={data.status} />

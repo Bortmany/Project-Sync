@@ -121,12 +121,12 @@ export function Field({ label, hint, error, counter, errorAnnouncement, children
         <span
           id={messageId}
           role={errorAnnouncement ? undefined : "alert"}
-          className="block text-xs text-[var(--status-blocked)]"
+          className="block break-words [overflow-wrap:anywhere] text-xs text-[var(--status-blocked)]"
         >
           {error}
         </span>
       ) : hint ? (
-        <span id={messageId} className="block text-xs text-[var(--brand-gray)]">
+        <span id={messageId} className="block break-words [overflow-wrap:anywhere] text-xs text-[var(--brand-gray)]">
           {hint}
         </span>
       ) : null}

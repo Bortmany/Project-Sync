@@ -91,44 +91,53 @@ export function EditProjectDialog({
           <Button variant="ghost" onClick={cancel}>
             Cancel
           </Button>
-          <Button
-            loading={pending}
-            disabled={!name.trim() || Boolean(dateOrderError) || nameTooLong !== null}
-            onClick={() =>
-              run(
-                async () => {
-                  // The setting has its own action because it has its own audit line: turning a
-                  // check off is a decision worth finding in the trail later.
-                  if (signoff !== project.externalSignoffRequired) {
-                    const toggled = await setExternalSignoffRequired({
-                      projectId: project.id,
-                      required: signoff,
+          <div className="flex flex-col items-end gap-1">
+            <Button
+              loading={pending}
+              disabled={!name.trim() || Boolean(dateOrderError) || nameTooLong !== null}
+              aria-describedby={nameTooLong ? "edit-project-save-reason" : undefined}
+              onClick={() =>
+                run(
+                  async () => {
+                    // The setting has its own action because it has its own audit line: turning a
+                    // check off is a decision worth finding in the trail later.
+                    if (signoff !== project.externalSignoffRequired) {
+                      const toggled = await setExternalSignoffRequired({
+                        projectId: project.id,
+                        required: signoff,
+                      });
+                      if (!toggled.ok) return toggled;
+                    }
+                    return updateProject({
+                      id: project.id,
+                      name: name.trim(),
+                      description: description.trim(),
+                      status,
+                      startDate: startDate ? new Date(startDate) : null,
+                      targetDate: targetDate ? new Date(targetDate) : null,
                     });
-                    if (!toggled.ok) return toggled;
-                  }
-                  return updateProject({
-                    id: project.id,
-                    name: name.trim(),
-                    description: description.trim(),
-                    status,
-                    startDate: startDate ? new Date(startDate) : null,
-                    targetDate: targetDate ? new Date(targetDate) : null,
-                  });
-                },
-                {
-                  success: "Project updated.",
-                  failure: "Couldn't save these changes. Try again.",
-                  onSuccess: () => {
-                    void queryClient.invalidateQueries({ queryKey: ["project", project.id] });
-                    void queryClient.invalidateQueries({ queryKey: ["projects"] });
-                    onClose();
                   },
-                },
-              )
-            }
-          >
-            Save changes
-          </Button>
+                  {
+                    success: "Project updated.",
+                    failure: "Couldn't save these changes. Try again.",
+                    onSuccess: () => {
+                      void queryClient.invalidateQueries({ queryKey: ["project", project.id] });
+                      void queryClient.invalidateQueries({ queryKey: ["projects"] });
+                      onClose();
+                    },
+                  },
+                )
+              }
+            >
+              Save changes
+            </Button>
+            {/* What a greyed-out Save is waiting for, tied to it — as New project's Next does. */}
+            {nameTooLong ? (
+              <span id="edit-project-save-reason" className="text-right text-xs text-[var(--brand-gray)]">
+                Shorten the name to continue.
+              </span>
+            ) : null}
+          </div>
         </>
       }
     >
@@ -256,7 +265,10 @@ export function ProjectView({
 
       <header className="space-y-3">
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold text-[var(--brand-primary)]">{data.name}</h1>
+          {/* A name of up to 200 characters with no spaces wraps instead of running off screen. */}
+          <h1 className="min-w-0 break-words [overflow-wrap:anywhere] text-2xl font-semibold text-[var(--brand-primary)]">
+            {data.name}
+          </h1>
           <span className="rounded-full bg-[var(--page-bg)] px-2 py-0.5 text-xs text-[var(--brand-text)]">
             {data.code}
           </span>

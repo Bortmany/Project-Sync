@@ -366,9 +366,84 @@ describe("A main task title that is too long once a discipline name is put in fr
     ).toBeTruthy();
     expect(screen.queryByText("Couldn't create this task. Try again.")).toBeNull();
     expect(screen.getByLabelText("Title").getAttribute("aria-invalid")).toBe("true");
+    // The button stays grey until the title changes, so the same refusal is not sent again.
+    const create = screen.getByRole("button", { name: "Create main task" }) as HTMLButtonElement;
+    expect(create.disabled).toBe(true);
+    expect(reasonsFor(create)).toContain("Shorten the title to continue.");
     // Changing the title takes the refusal away.
     await user.keyboard("s");
     expect(screen.queryByText(/With a discipline name added in front/)).toBeNull();
+    expect(create.disabled).toBe(false);
+  });
+
+  it("a second problem in the same refusal keeps the general banner", async () => {
+    actions.createMainTask.mockResolvedValue({
+      ok: false,
+      error: "Please check the highlighted fields.",
+      fieldErrors: {
+        "disciplineTasks.0.title": ["Keep this to 200 characters or fewer."],
+        "disciplineTasks.0.requiredDocuments.0.name": ["Keep this to 200 characters or fewer."],
+      },
+    });
+    render(
+      <NewMainTaskDialog open onClose={() => undefined} onOpenTeam={() => undefined} project={longDisciplineProject()} />,
+      { wrapper: Providers },
+    );
+    await fillAllButTitle();
+    await user.click(screen.getByLabelText("Title"));
+    await user.keyboard("Pump skid");
+    await user.click(screen.getByRole("button", { name: "Create main task" }));
+    expect(
+      await screen.findByText(
+        "With a discipline name added in front, this title is too long. Shorten the title to continue.",
+      ),
+    ).toBeTruthy();
+    expect(screen.getByText("Couldn't create this task. Try again.")).toBeTruthy();
+    // Fixing the title does not hide the other problem's banner.
+    await user.keyboard("s");
+    expect(screen.getByText("Couldn't create this task. Try again.")).toBeTruthy();
+  });
+});
+
+describe("A 200-character name with no spaces never pushes the page or the dialog sideways", () => {
+  const WRAP = "[overflow-wrap:anywhere]";
+  const LONG_NAME = "Z".repeat(200);
+
+  it("the project heading, the breadcrumb and New main task's title all wrap; Close stays in the header", async () => {
+    state.project = { ...soloProject(), name: LONG_NAME };
+    render(<ProjectView projectId="pr-1" />, { wrapper: Providers });
+
+    const heading = screen.getByRole("heading", { level: 1, name: LONG_NAME });
+    expect(heading.className).toContain(WRAP);
+    expect(heading.className).toContain("min-w-0");
+
+    const crumbs = screen.getByRole("navigation", { name: "Breadcrumb" });
+    const crumb = within(crumbs).getByText(LONG_NAME);
+    expect(crumb.className).toContain(WRAP);
+    expect(crumb.className).toContain("min-w-0");
+    expect(crumb.closest("li")?.className).toContain("min-w-0");
+
+    await user.click(screen.getAllByRole("button", { name: "+ New main task" })[0]);
+    const dialog = screen.getByRole("dialog", { name: new RegExp(LONG_NAME) });
+    const title = within(dialog).getByRole("heading", { level: 2 });
+    expect(title.textContent).toBe(`New main task — ${LONG_NAME}`);
+    expect(title.className).toContain(WRAP);
+    expect(title.className).toContain("min-w-0");
+    expect(title.className).toContain("flex-1");
+    // The close button sits beside the title in the same header and never shrinks away.
+    const close = within(dialog).getByRole("button", { name: "Close" });
+    expect(close.parentElement).toBe(title.parentElement);
+    expect(close.className).toContain("shrink-0");
+  });
+
+  it("the 'titles default to' hint wraps a long unbroken title", async () => {
+    render(
+      <NewMainTaskDialog open onClose={() => undefined} onOpenTeam={() => undefined} project={state.project as ProjectDTO} />,
+      { wrapper: Providers },
+    );
+    await user.click(screen.getByLabelText("Title"));
+    await user.paste("T".repeat(150));
+    expect(screen.getByText(/Discipline task titles default to/).className).toContain(WRAP);
   });
 });
 

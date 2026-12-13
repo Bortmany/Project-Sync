@@ -35,7 +35,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {items.map((item) => (
           <div
             key={item.id}
-            className="rounded-[var(--radius)] px-4 py-2 text-sm text-white shadow-lg"
+            // Never wider than the screen allows, and a long unbroken name in it wraps.
+            className="max-w-[min(24rem,calc(100vw_-_2rem))] break-words [overflow-wrap:anywhere] rounded-[var(--radius)] px-4 py-2 text-sm text-white shadow-lg"
             style={{ backgroundColor: TONE_COLOR[item.tone] }}
           >
             {item.message}

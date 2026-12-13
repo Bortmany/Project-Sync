@@ -179,11 +179,21 @@ describe("Edit project: the same counter and message for Name", () => {
     expect(counter.textContent).toBe("213 / 200");
     expect(counter.className).toContain("--status-blocked");
     expect(screen.getByText("Project names can be up to 200 characters. This one is 213.")).toBeTruthy();
-    expect((screen.getByRole("button", { name: "Save changes" }) as HTMLButtonElement).disabled).toBe(true);
+    const save = screen.getByRole("button", { name: "Save changes" }) as HTMLButtonElement;
+    expect(save.disabled).toBe(true);
+    // The grey Save says why, tied to the button as New project's Next does.
+    const reasonId = save.getAttribute("aria-describedby");
+    expect(reasonId && document.getElementById(reasonId)?.textContent).toBe("Shorten the name to continue.");
     expect(screen.queryByText("Invalid input")).toBeNull();
     expect(screen.getAllByRole("alert").map((alert) => alert.textContent)).toEqual([
       "Project names can be up to 200 characters. Shorten this one.",
     ]);
+  });
+
+  it("Save has no reason line while the name fits", () => {
+    render(<EditProjectDialog project={PROJECT} open onClose={() => undefined} />, { wrapper: Providers });
+    expect(screen.getByRole("button", { name: "Save changes" }).getAttribute("aria-describedby")).toBeNull();
+    expect(screen.queryByText("Shorten the name to continue.")).toBeNull();
   });
 
   it("any other error on the form still announces itself as before", () => {
